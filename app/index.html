@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GottaBudge Renewal Radar</title>
+<link rel="icon" type="image/png" href="assets/favicon-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool: calm, exact, money-desk
+   IDEA a renewal calendar on a procurement officer's wall: every contract a lane, every deadline a mark
+   PICTURE the radar: 12-month lanes with review window, notice deadline and renewal for each contract
+   COLOUR white and black, one mint field for the key numbers, red only for "act now"
+   TYPE Space Grotesk 700 for figures and titles, Inter for text
+   LAYOUT laptop: mint figures column left, radar right, then contracts table + spend by category; phone: stack */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0e0d);--ink:light-dark(#0b0b0b,#eef1ef);--muted:light-dark(#585d5a,#9ba49f);--line:light-dark(#e2e4e3,#272b29);--panel:light-dark(#f5f6f5,#151817);--field:light-dark(#b8f5d0,#10261d);--fink:light-dark(#0b0b0b,#b8f5d0);--red:light-dark(#cf2f2b,#ff6d64);--soft:light-dark(#d9dcda,#3a403d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:22px;line-height:1.15;margin:0 0 12px}
+h3{font-size:17px;margin:0 0 6px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.link{border:0;background:none;color:var(--ink);text-decoration:underline;padding:0 6px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.lane:focus-visible,.vbtn:focus-visible{outline:3px solid #2f9e64;outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:default}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mark{width:40px;height:40px;flex:none;margin:-4px 0}
+.brand b{font:700 20px "Space Grotesk",sans-serif}
+.brand span{color:var(--muted);font-size:14px}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--field);color:var(--fink);font-weight:600}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.figs{background:var(--field);color:var(--fink);padding:28px max(3vw,16px) 28px max(5vw,16px);display:flex;flex-direction:column;gap:18px}
+.figs .big{font:700 clamp(56px,7vw,88px)/1 "Space Grotesk",sans-serif}
+.figs .lbl{font-size:14px}
+.figs .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border-top:1px solid color-mix(in srgb,var(--fink) 25%,transparent);padding-top:14px}
+.figs .row .num{font-size:26px;font-weight:700;white-space:nowrap}
+.radar{padding:24px max(5vw,16px) 18px 28px}
+.radar-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.radar-h p{margin:0;color:var(--muted);font-size:14px}
+.fig{position:relative;min-height:200px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .mut{fill:var(--muted)}
+.lane{cursor:pointer;outline:none}
+.lane:hover .hit,.lane:focus .hit{fill:var(--panel)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;vertical-align:-2px;margin-right:6px}
+.note{font-size:13px;color:var(--muted)}
+.example{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px max(5vw,16px);background:var(--panel);font-size:14px;border-bottom:1px solid var(--line)}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);max-width:1400px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;border-bottom:1px solid var(--ink);padding:8px 8px}
+td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.vbtn{background:none;border:0;padding:0;text-align:left;font-weight:600;min-height:28px;text-decoration:underline;text-decoration-color:var(--soft);text-underline-offset:3px}
+.sub{display:block;color:var(--muted);font-size:13px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--soft);white-space:nowrap}
+.chip.now{background:var(--red);border-color:var(--red);color:#fff}
+.chip.soon{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.cat{margin:0 0 12px}
+.cat .t{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.cat .bar{height:10px;background:var(--panel);border-radius:2px;margin-top:4px}
+.cat .bar i{display:block;height:100%;background:var(--ink);border-radius:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:1400px}
+.card{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--bg)}
+.card.mint{background:var(--field);color:var(--fink);border-color:transparent}
+.card ul{margin:8px 0 14px;padding-left:20px}
+.lock{font:700 15px "Space Grotesk",sans-serif}
+.tog{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.tog input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#0b0b0b}
+dialog{border:0;padding:0;border-radius:16px;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(10,12,11,.45)}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 22px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+.db{padding:18px 22px 22px}
+.x{min-width:44px;min-height:44px;border:0;background:none;font-size:22px;line-height:1}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}
+.form .full{grid-column:1/-1}
+.form .ck{flex-direction:row;align-items:center;gap:10px;min-height:44px}
+.form .ck input{width:22px;height:22px;min-height:0}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);width:100%}
+textarea{min-height:120px;resize:vertical;line-height:1.45}
+.ai{font-size:12px;font-weight:600;color:#1d7a4d;margin-left:6px}
+:root[data-theme=dark] .ai{color:#b8f5d0}
+.drop{border:2px dashed var(--soft);border-radius:12px;padding:22px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.drop.on{border-color:var(--ink);background:var(--panel)}
+.status{min-height:24px;font-size:14px;color:var(--muted);margin:10px 0}
+.plan{list-style:none;margin:0 0 18px;padding:0}
+.plan li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.plan .d{font:700 16px "Space Grotesk",sans-serif;white-space:nowrap}
+.plan li.past{color:var(--muted)}
+.plan li.hot .d{color:var(--red)}
+.lev{border-left:3px solid var(--ink);padding:4px 0 4px 12px;margin:0 0 14px}
+.lev .h{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.lev .h .num{white-space:nowrap}
+.lev p{margin:2px 0 4px;font-size:15px}
+.src{font-size:12px;color:var(--muted)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:0 0 18px}
+.terms div{background:var(--panel);border-radius:8px;padding:8px 10px}
+.terms b{display:block;font:700 18px "Space Grotesk",sans-serif;white-space:nowrap}
+.terms span{font-size:13px;color:var(--muted)}
+.vp{background:var(--panel);border-radius:10px;padding:14px;margin:0 0 18px;font-size:15px}
+.vp ul{margin:6px 0;padding-left:18px}
+.row-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 32px)}
+.toast.on{display:flex}
+.toast button{background:none;border:0;color:var(--bg);font-weight:700;text-decoration:underline;min-height:36px}
+.foot{padding:18px max(5vw,16px) 40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.figs{padding:22px max(5vw,16px)}.figs .row{grid-template-columns:repeat(3,minmax(0,1fr))}.radar{padding:20px max(5vw,16px)}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.figs .row{grid-template-columns:repeat(2,minmax(0,1fr))}.form{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);font-size:13px;text-align:left}.stack td:first-child{text-align:left}.stack td:first-child::before{display:none}.dh{padding:16px}.db{padding:14px 16px 18px}}
+.mk{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){.lane .mk{transition:transform .2s}.lane:hover .mk{transform:scale(1.2)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img class="mark" src="assets/mark-192.png" alt="" width="40" height="40"><b>GottaBudge</b><span>Renewal Radar</span><span class="tag">Free</span></div>
+  <div class="acts">
+    <button class="btn ghost" id="orgBtn" type="button">Organization</button>
+    <button class="btn" id="addBtn" type="button">Add a contract</button>
+  </div>
+</header>
+<div class="example" id="exBar"><span><b>You're looking at an example stack.</b> Add your first contract and it replaces the examples.</span><button class="btn link" id="freshBtn" type="button">Start with an empty stack</button></div>
+<section class="hero">
+  <div class="figs" id="figs"></div>
+  <div class="radar">
+    <div class="radar-h"><h1 id="title">Your renewal radar</h1><p id="orgLine"></p></div>
+    <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Renewal timeline for the next 12 months"></svg></div>
+    <div class="legend"><span><i><svg width="12" height="12"><rect x="1" y="1" width="10" height="10" transform="rotate(45 6 6)" fill="currentColor"/></svg></i>Notice deadline</span><span><i><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg></i>Renewal date</span><span><i><svg width="22" height="10"><rect y="2" width="22" height="6" rx="2" fill="currentColor" opacity=".25"/></svg></i>Review window (120 days before renewal)</span></div>
+  </div>
+</section>
+<section class="band">
+  <div class="grid2">
+    <div>
+      <h2>Contracts</h2>
+      <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Vendor</th><th>Category</th><th class="r">Per year</th><th class="r">Renews</th><th class="r">Notice by</th><th>Status</th><th class="r">Levers</th></tr></thead><tbody id="tbody"></tbody></table></div>
+      <div class="row-acts"><button class="btn ghost" id="copyCsv" type="button">Copy as CSV</button></div>
+    </div>
+    <div>
+      <h2>Spend by category</h2>
+      <div id="cats"></div>
+      <p class="note">Two tools in one category are flagged as possible overlap.</p>
+    </div>
+  </div>
+</section>
+<section class="band" style="padding-top:0">
+  <div class="cards">
+    <div class="card">
+      <h3>What peers pay</h3>
+      <p class="lock">Locked until 5 organizations like yours share</p>
+      <p>Benchmarks show a price only when at least 5 organizations of your type and size have contributed, so no one's contract can be identified. Share yours to help open them.</p>
+      <label class="tog"><input type="checkbox" id="shareCk"><span>Add my contract terms to the anonymous pool (vendor, category, yearly cost, term, increase, seats; never your organization's name)</span></label>
+      <p class="note" id="shareNote"></p>
+    </div>
+    <div class="card mint">
+      <h3>Pro: Budget Desk</h3>
+      <ul><li>Peer price benchmarks for every contract</li><li>Negotiation playbooks for each vendor</li><li>"Cut 15%" planner ranked by risk to fundraising</li><li>Board and CFO spend reports</li><li>Team seats</li></ul>
+      <button class="btn" id="proBtn" type="button">Join the Pro waitlist</button>
+    </div>
+    <div class="card">
+      <h3>Want experts to negotiate it?</h3>
+      <p>Our Negotiation Desk runs the renewal for you. You pay 20% of first-year savings, and nothing if we don't save you money. The contract you uploaded sets the starting price.</p>
+      <button class="btn ghost" id="deskBtn" type="button">Ask about a contract</button>
+    </div>
+  </div>
+</section>
+<footer class="foot"><span id="saveNote">Example data, not saved.</span> Vendor profiles are starter data and should be checked before you rely on them. GottaBudge never asks for donor or constituent data. This is guidance, not legal advice.</footer>
+
+<dialog id="addDlg" aria-labelledby="addT">
+  <div class="dh"><div><h2 id="addT" style="margin:0">Add a contract</h2><p class="note" style="margin:4px 0 0" id="addSub">Upload an order form, contract or invoice and Claude will read the terms for you to check.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <div id="stepA">
+      <div class="drop" id="drop">
+        <b>Drop a PDF or text file here</b>
+        <span class="note">Contracts, order forms, renewal quotes or invoices</span>
+        <label class="btn ghost" style="display:inline-flex;align-items:center">Choose a file<input type="file" id="file" accept=".pdf,.txt,.md,.csv" hidden></label>
+      </div>
+      <p class="note" style="margin:14px 0 6px">Or paste the contract text</p>
+      <textarea id="paste" placeholder="Paste the order form or contract text here"></textarea>
+      <div class="status" id="readStatus" role="status"></div>
+      <div class="row-acts"><button class="btn" id="readBtn" type="button">Read the terms</button><button class="btn ghost" id="manualBtn" type="button">Enter it by hand</button></div>
+    </div>
+    <form id="stepB" hidden>
+      <div class="form">
+        <label>Vendor<input id="f_vendor" required autocomplete="off"></label>
+        <label>Product<input id="f_product" autocomplete="off"></label>
+        <label>Category<select id="f_category"></select></label>
+        <label>Cost per year (USD)<input id="f_cost" type="number" min="0" step="1" inputmode="decimal" required></label>
+        <label>Renewal or end date<input id="f_renewal" type="date" required></label>
+        <label>Term (months)<input id="f_term" type="number" min="1" step="1"></label>
+        <label class="ck"><input id="f_auto" type="checkbox">Renews automatically</label>
+        <label>Notice needed to cancel (days)<input id="f_notice" type="number" min="0" step="1"></label>
+        <label>Yearly price increase (%)<input id="f_esc" type="number" min="0" step="0.1"></label>
+        <label>Priced by<select id="f_basis"><option value="">Not sure</option><option value="users">Users or seats</option><option value="records">Records or contacts</option><option value="flat">Flat fee</option><option value="transaction">Transaction fees</option></select></label>
+        <label>Seats paid for<input id="f_seats" type="number" min="0" step="1"></label>
+        <label>Seats actually used<input id="f_active" type="number" min="0" step="1"></label>
+        <label>Records or contacts now<input id="f_count" type="number" min="0" step="1"></label>
+        <label>Next pricing tier starts at<input id="f_tier" type="number" min="0" step="1"></label>
+        <label class="full">Notes<textarea id="f_notes" style="min-height:70px"></textarea></label>
+      </div>
+      <div id="evidence"></div>
+      <div class="row-acts" style="margin-top:16px"><button class="btn" type="submit" id="saveBtn">Save contract</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="detDlg" aria-labelledby="detT">
+  <div class="dh"><div><h2 id="detT" style="margin:0"></h2><p class="note" style="margin:4px 0 0" id="detSub"></p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="db" id="detBody"></div>
+</dialog>
+
+<dialog id="orgDlg" aria-labelledby="orgT">
+  <div class="dh"><h2 id="orgT" style="margin:0">Your organization</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form class="db" id="orgForm">
+    <div class="form">
+      <label class="full">Name<input id="o_name" autocomplete="organization"></label>
+      <label>Type<select id="o_type"><option value="pubu">Public university</option><option value="privu">Private university or college</option><option value="k12">Independent K-12 school</option><option value="hosp">Hospital foundation</option><option value="np">Nonprofit</option></select></label>
+      <label>Operating budget<select id="o_size"><option value="s">Under $5M</option><option value="m">$5M to $25M</option><option value="l">$25M to $100M</option><option value="xl">Over $100M</option></select></label>
+      <label>Fiscal year starts<select id="o_fy"></select></label>
+      <label class="full">Competitive quotes needed over (USD a year)<input id="o_quote" type="number" min="0" step="1000" placeholder="25000" aria-describedby="o_quote_h"><span class="note" id="o_quote_h" style="font-weight:400">The dollar limit in your purchasing policy. Above it, you have to compare bids from other vendors (often three) before you sign or renew. For contracts that cost more than this a year, we'll remind you to start gathering quotes early. Not sure? Ask your finance office. Many nonprofits use $10,000 or $25,000. Leave it blank if you have no such rule.</span></label>
+    </div>
+    <p class="note">Used to time recommendations to your budget calendar and purchasing rules.</p>
+    <div class="row-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="leadDlg" aria-labelledby="leadT">
+  <div class="dh"><h2 id="leadT" style="margin:0"></h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form class="db" id="leadForm">
+    <p id="leadWhat" style="margin-top:0"></p>
+    <div class="form">
+      <label class="full" id="leadPick">Contract<select id="l_contract"></select></label>
+      <label class="full">Work email<input id="l_email" type="email" required autocomplete="email"></label>
+      <label class="full">Anything we should know?<textarea id="l_note" style="min-height:80px"></textarea></label>
+    </div>
+    <p class="note" id="leadConsent"></p>
+    <div class="status" id="leadStatus" role="status"></div>
+    <div class="row-acts"><button class="btn" type="submit" id="leadSend">Send</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button type="button" id="toastU" hidden>Undo</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=['CRM','Online giving','Marketing & email','Engagement & video','Research & analytics','Events & community','Other'];
+const OVERLAP=new Set(['CRM','Online giving','Engagement & video','Research & analytics','Events & community']);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const TYPES={pubu:'Public university',privu:'Private university',k12:'Independent school',hosp:'Hospital foundation',np:'Nonprofit'};
+const DAY=864e5;
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const days=(a,b)=>Math.round((b-a)/DAY);
+const fmt=(d,y)=>d?d.toLocaleDateString('en-US',y?{month:'short',day:'numeric',year:'numeric'}:{month:'short',day:'numeric'}):'—';
+const fmtY=d=>{if(!d)return '—';return fmt(d,d.getFullYear()!==today().getFullYear())};
+const usd=n=>n==null||isNaN(n)?'—':'$'+Math.round(n).toLocaleString('en-US');
+const usdK=n=>n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e4?'$'+Math.round(n/1e3)+'K':usd(n);
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+/* Starter vendor profiles: how each vendor sells. Facts kept to what is public; verify before relying. */
+const VENDORS=[
+ {k:['blackbaud','raiser','re nxt','luminate','financial edge'],name:'Blackbaud',basis:'Quote-based. Raiser\'s Edge NXT is priced by size of the constituent database and number of users, often with modules bundled.',fye:12,levers:['Ask for itemized pricing so you can drop modules you don\'t use.','Trade a multi-year term only for a cap on yearly increases.','Confirm what exporting your data costs before you renew.']},
+ {k:['salesforce','nonprofit cloud','education cloud','npsp','pardot','marketing cloud'],name:'Salesforce',basis:'Per user per month. Eligible nonprofits get 10 donated licenses through the Power of Us program.',fye:1,levers:['Check the 10 donated licenses are applied to your account.','Remove licenses for people who no longer log in.','Ask for implementation-partner costs to be quoted separately from licenses.']},
+ {k:['evertrue','thankview'],name:'EverTrue / ThankView',basis:'Subscription in tiers, usually by senders or constituent pool.',levers:['Match the plan tier to how many people actually send videos.']},
+ {k:['gravyty','graduway','gratavid'],name:'Gravyty (Graduway, Gratavid)',basis:'Subscription by product module and size of community or user count.',levers:['If you use more than one Gravyty product, ask for a combined price.']},
+ {k:['classy','gofundme pro'],name:'Classy (GoFundMe Pro)',basis:'Platform subscription plus transaction and processing fees.',levers:['Work out your effective fee rate (all fees ÷ dollars raised) and compare it with alternatives.']},
+ {k:['givecampus'],name:'GiveCampus',basis:'Quote-based platform for schools and colleges.',levers:['Ask how pricing changes with giving-day volume.']},
+ {k:['iwave'],name:'iWave',basis:'Subscription by users and screening volume.',levers:['Screen only the records your team will work, and ask for pricing by volume.']},
+ {k:['donorsearch'],name:'DonorSearch',basis:'Subscription by users and screening volume.',levers:['Screen only the records your team will work, and ask for pricing by volume.']},
+ {k:['wealthengine','windfall'],name:'Wealth screening',basis:'Subscription by records screened and users.',levers:['Screen only the records your team will work, and ask for pricing by volume.']},
+ {k:['bloomerang'],name:'Bloomerang',basis:'Priced by number of donor records.',levers:['Archive inactive records before you move up a tier.']},
+ {k:['mailchimp'],name:'Mailchimp',basis:'Priced by number of contacts.',levers:['Archive unsubscribed and bounced contacts to stay below the next tier.']},
+ {k:['constant contact'],name:'Constant Contact',basis:'Priced by number of contacts.',levers:['Archive unsubscribed and bounced contacts to stay below the next tier.']},
+ {k:['cvent'],name:'Cvent',basis:'Quote-based, by modules and event or registration volume.',levers:['Size the package to last year\'s actual registrations.']},
+ {k:['onecause','givesmart'],name:'Event fundraising platform',basis:'Subscription or per-event pricing, often plus transaction fees.',levers:['Compare per-event pricing with a subscription for how many events you run.']}
+];
+const vendorOf=c=>{const s=((c.vendor||'')+' '+(c.product||'')).toLowerCase();return VENDORS.find(v=>v.k.some(k=>s.includes(k)))||null};
+const quarterEnds=(fye,from,to)=>{const out=[];for(let y=from.getFullYear()-1;y<=to.getFullYear()+1;y++)for(let q=0;q<4;q++){const m=((fye-1-q*3)%12+12)%12;const d=new Date(y,m+1,0);if(d>=from&&d<=to)out.push({d,fy:q===0})}return out.sort((a,b)=>a.d-b.d)};
+
+const EX_ORG={name:'Lakeside University Advancement',type:'privu',size:'l',fy:7,quote:25000};
+const ex=()=>{const t=today(),r=n=>iso(add(t,n));return[
+ {id:uid(),vendor:'Blackbaud',product:'Raiser\'s Edge NXT',category:'CRM',cost:68000,renewal:r(118),term:12,auto:true,notice:90,esc:7,basis:'records',seats:25,active:19,count:243000,tier:250000,notes:''},
+ {id:uid(),vendor:'EverTrue',product:'ThankView',category:'Engagement & video',cost:14500,renewal:r(47),term:12,auto:true,notice:60,esc:5,basis:'users',seats:12,active:7,notes:''},
+ {id:uid(),vendor:'Gravyty',product:'Gratavid',category:'Engagement & video',cost:6800,renewal:r(210),term:12,auto:true,notice:30,esc:3,basis:'users',notes:''},
+ {id:uid(),vendor:'iWave',product:'iWave Platform',category:'Research & analytics',cost:22000,renewal:r(160),term:12,auto:false,notice:60,esc:4,basis:'users',seats:6,active:3,notes:''},
+ {id:uid(),vendor:'DonorSearch',product:'DonorSearch Enhanced',category:'Research & analytics',cost:11000,renewal:r(34),term:12,auto:true,notice:60,esc:5,basis:'users',notes:''},
+ {id:uid(),vendor:'Classy',product:'Classy Pro',category:'Online giving',cost:9600,renewal:r(300),term:12,auto:true,notice:30,esc:0,basis:'transaction',notes:''},
+ {id:uid(),vendor:'Mailchimp',product:'Standard',category:'Marketing & email',cost:4200,renewal:r(75),term:12,auto:true,notice:0,basis:'records',count:48500,tier:50000,notes:''},
+ {id:uid(),vendor:'Cvent',product:'Event Management',category:'Events & community',cost:18000,renewal:r(255),term:12,auto:true,notice:90,esc:6,basis:'flat',notes:''}
+]};
+
+let S={org:{...EX_ORG},contracts:ex(),requests:[],share:false,example:true};
+let mode='example',db=null,usr=null,me=null,sample=null,writing=false,queued=false,saveT=null,lastDeleted=null;
+
+/* ---------- analysis ---------- */
+function keyDates(c){
+  const r=parse(c.renewal);if(!r)return{};
+  const nd=c.auto&&c.notice>0?add(r,-c.notice):null;
+  return{r,nd,act:nd||r,review:add(r,-120)};
+}
+function status(c){
+  const t=today(),{r,nd,act}=keyDates(c);if(!r)return{k:'later',t:'No date'};
+  if(r<t)return{k:'later',t:'Ended'};
+  if(nd&&nd<t)return{k:'now',t:'Notice passed'};
+  const d=days(t,act);
+  if(d<=30)return{k:'now',t:'Act now'};
+  if(d<=120)return{k:'soon',t:'Plan'};
+  return{k:'later',t:'Later'};
+}
+function levers(c){
+  const L=[],t=today(),{r,nd}=keyDates(c);if(!r)return L;
+  const v=vendorOf(c),o=S.org;
+  if(c.auto){
+    if(nd&&nd<t)L.push({t:'The notice deadline has passed',p:`This renews automatically on ${fmtY(r)}. Ask the vendor in writing to open the renewal for review anyway, and put next year's deadline on the calendar now.`,src:'Your contract',w:5});
+    else if(nd)L.push({t:`Send a review notice by ${fmtY(nd)}`,p:'It keeps your option to renegotiate or leave. Miss it and the contract renews on its current terms.',src:'Your contract',w:4});
+    else L.push({t:'Find the notice period',p:'This contract renews automatically but no notice period is recorded. Check the clause so you know your last day to act.',src:'Your contract',w:3});
+  }
+  if(c.esc>3){const e=c.cost*(c.esc-3)/100;L.push({t:`Cap the ${c.esc}% yearly increase`,p:`Ask for increases tied to inflation or capped at 3%. At this price that is about ${usd(e)} a year.`,est:e,src:'Your contract',w:3});}
+  if(c.seats>0&&c.active>=0&&c.active!=null&&c.active<c.seats){const n=c.seats-c.active,e=c.cost*n/c.seats;L.push({t:`Drop ${n} unused seat${n>1?'s':''}`,p:`${c.active} of ${c.seats} seats are in use. Paying for what you use saves about ${usd(e)} a year (estimated at the average seat price).`,est:e,src:'Your usage',w:3});}
+  if(c.count>0&&c.tier>0){const p=c.count/c.tier;if(p>=1)L.push({t:'You\'ve passed a pricing tier',p:`${c.count.toLocaleString()} records against a ${c.tier.toLocaleString()} tier. Clean out inactive, deceased and duplicate records, then ask to return to the lower tier.`,src:'Your usage',w:2});else if(p>=.9)L.push({t:`You're at ${Math.round(p*100)}% of the next pricing tier`,p:`Clean out inactive, deceased and duplicate records before the vendor's count date to stay under ${c.tier.toLocaleString()}.`,src:'Your usage',w:2});}
+  if(OVERLAP.has(c.category)){const o2=S.contracts.filter(x=>x.id!==c.id&&x.category===c.category);if(o2.length){const big=Math.max(...o2.map(x=>x.cost||0));const cheaper=c.cost<=big;L.push({t:`Overlaps with ${o2.map(x=>x.vendor).join(', ')}`,p:cheaper?`Both tools cover ${c.category.toLowerCase()}. Retiring this one would save up to ${usd(c.cost)} a year, if the other can do the job.`:`Both tools cover ${c.category.toLowerCase()}. Even if you keep both, a credible plan to consolidate is leverage with each vendor.`,est:cheaper?c.cost:0,src:'Your stack',w:2,dup:true});}}
+  if(v&&v.fye){const end=nd||r;const qs=quarterEnds(v.fye,t,end);if(qs.length){const q=qs[qs.length-1];L.push({t:`Ask before ${v.name}'s ${q.fy?'fiscal year':'quarter'} ends ${fmtY(q.d)}`,p:'Sales teams often have more room on price near the end of a quarter, and most near year-end.',src:'Vendor profile',w:2});}}
+  if((c.term||12)<=12&&c.cost>=10000)L.push({t:'Trade a longer term for price protection',p:'Offer a two or three year term only in return for a price cap, and keep the right to leave if funding is cut.',src:'Playbook',w:1});
+  if(o.quote&&c.cost>o.quote)L.push({t:'Your policy calls for quotes',p:`At ${usd(c.cost)} a year this is above your ${usd(o.quote)} quote threshold. Competing quotes also give you leverage.`,src:'Your policy',w:1});
+  if(o.type==='pubu'&&c.cost>=10000)L.push({t:'Check cooperative contracts',p:'See whether this vendor is on an E&I, OMNIA or NET+ contract you can use instead of a full RFP, and keep a non-appropriation clause.',src:'Your policy',w:1});
+  if(v)v.levers.forEach(x=>L.push({t:x,p:'',src:`Vendor profile: ${v.name}`,w:0}));
+  return L.sort((a,b)=>b.w-a.w);
+}
+const estOf=c=>levers(c).reduce((s,l)=>s+(l.est||0),0);
+function plan(c){
+  const t=today(),{r,nd}=keyDates(c);if(!r)return[];
+  const v=vendorOf(c),o=S.org,P=[];
+  P.push({d:add(r,-180),l:'Pull invoices and usage, start the review'});
+  P.push({d:add(r,-120),l:'Decide: renew, renegotiate, consolidate or replace'});
+  P.push({d:add(r,-90),l:o.quote&&c.cost>o.quote?'Request competing quotes (your policy requires them)':'Ask for the renewal quote and price alternatives'});
+  if(v&&v.fye)quarterEnds(v.fye,add(r,-150),nd||r).forEach(q=>P.push({d:q.d,l:`${v.name} ${q.fy?'fiscal year':'quarter'} ends: best time to ask`}));
+  if(nd)P.push({d:nd,l:'Notice deadline: send your review or non-renewal notice',hot:true});
+  if(o.fy){let fy=new Date(t.getFullYear(),o.fy-1,1);if(fy<=t)fy=new Date(t.getFullYear()+1,o.fy-1,1);const lock=add(fy,-60);if(lock>add(r,-180)&&lock<add(r,60))P.push({d:lock,l:`Lock the price before your ${fy.getFullYear()} budget is set`});}
+  P.push({d:r,l:c.auto?'Renews automatically':'Contract ends'});
+  return P.sort((a,b)=>a.d-b.d).map(x=>({...x,past:x.d<t}));
+}
+
+/* ---------- render ---------- */
+function render(){
+  $('#exBar').hidden=!S.example;
+  const cs=S.contracts,t=today();
+  const spend=cs.reduce((s,c)=>s+(+c.cost||0),0);
+  const up=cs.filter(c=>{const r=parse(c.renewal);return r&&r>=t&&days(t,r)<=180}).length;
+  let est=0;cs.forEach(c=>est+=estOf(c));
+  const nexts=cs.map(c=>({c,...keyDates(c)})).filter(x=>x.act&&x.act>=t).sort((a,b)=>a.act-b.act);
+  const passed=cs.filter(c=>status(c).t==='Notice passed').length;
+  const n=nexts[0];
+  $('#figs').innerHTML=n?`<div><div class="lbl">Next deadline</div><div class="big">${days(t,n.act)}</div><div class="lbl">days until ${esc(n.c.vendor)}'s ${n.nd?'notice deadline':'end date'}, ${esc(fmtY(n.act))}</div></div>`:`<div><div class="lbl">Next deadline</div><div class="big">—</div><div class="lbl">Add a contract to see your deadlines.</div></div>`;
+  $('#figs').innerHTML+=`<div class="row"><div><div class="num">${usdK(spend)}</div><div class="lbl">tracked a year</div></div><div><div class="num">${up}</div><div class="lbl">renew within 180 days</div></div><div><div class="num">${usdK(est)}</div><div class="lbl">est. savings found a year</div></div><div><div class="num">${passed}</div><div class="lbl">notice window${passed===1?'':'s'} missed</div></div></div>`;
+  $('#orgLine').textContent=(S.org.name||'Your organization')+(S.org.type?' · '+TYPES[S.org.type]:'');
+  const rows=[...cs].sort((a,b)=>(keyDates(a).act||0)-(keyDates(b).act||0));
+  $('#tbody').innerHTML=rows.length?rows.map(c=>{const k=keyDates(c),s=status(c),L=levers(c);return`<tr><td data-l="Vendor"><button class="vbtn" data-open="${esc(c.id)}">${esc(c.vendor)}</button><span class="sub">${esc(c.product)}</span></td><td data-l="Category">${esc(c.category)}</td><td class="r" data-l="Per year">${usd(c.cost)}</td><td class="r" data-l="Renews">${esc(fmtY(k.r))}</td><td class="r" data-l="Notice by">${k.nd?esc(fmtY(k.nd)):(c.auto?'Unknown':'—')}</td><td data-l="Status"><span class="chip ${s.k}">${s.t}</span></td><td class="r" data-l="Levers">${L.length}</td></tr>`}).join(''):`<tr><td colspan="7">No contracts yet. <button class="btn link" data-add>Add your first one</button>.</td></tr>`;
+  const by={};cs.forEach(c=>{by[c.category]=by[c.category]||{s:0,n:0};by[c.category].s+=+c.cost||0;by[c.category].n++});
+  const max=Math.max(1,...Object.values(by).map(x=>x.s));
+  $('#cats').innerHTML=Object.entries(by).sort((a,b)=>b[1].s-a[1].s).map(([k,v])=>`<div class="cat"><div class="t"><span>${esc(k)}${v.n>1&&OVERLAP.has(k)?' · <b>'+v.n+' tools</b>':''}</span><span class="nw">${usd(v.s)}</span></div><div class="bar"><i style="width:${(v.s/max*100).toFixed(1)}%"></i></div></div>`).join('')||'<p class="note">Nothing yet.</p>';
+  $('#shareCk').checked=!!S.share;
+  $('#shareNote').textContent=S.share?(mode==='db'?`Pooled anonymously: ${cs.length} contract${cs.length===1?'':'s'}.`:'Pooling starts once you\'re signed in and using your own stack.'):'';
+  $('#saveNote').textContent=mode==='db'?'Saved to your Claude account.':mode==='local'?'Saved in this browser only.':'Example data, not saved.';
+  draw();
+}
+const svg=$('#svg'),fig=$('#fig');
+function draw(){
+  const cs=[...S.contracts].filter(c=>parse(c.renewal)).sort((a,b)=>keyDates(a).act-keyDates(b).act);
+  const W=fig.clientWidth,lane=36,top=30;
+  const H=Math.max(200,top+cs.length*lane+12);fig.style.height=H+'px';
+  if(!cs.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="mut">Your contracts' deadlines will appear here</text>`;return}
+  const t=today(),x0=add(t,-20),x1=add(t,365),LW=W<520?96:150,R=W-14;
+  const X=d=>LW+(Math.min(Math.max(d-x0,0),x1-x0))/(x1-x0)*(R-LW);
+  let g='';
+  for(let m=0;m<13;m++){const d=new Date(t.getFullYear(),t.getMonth()+m+1,1);if(d>x1)break;const x=X(d);g+=`<line x1="${x}" x2="${x}" y1="${top-6}" y2="${H-6}" stroke="var(--line)"/>`;if((W>=700||m%(W<520?3:2)===0)&&x<R-34)g+=`<text x="${x+3}" y="${top-12}" class="mut">${d.toLocaleDateString('en-US',{month:'short'})}${d.getMonth()===0?" '"+String(d.getFullYear()).slice(2):''}</text>`;}
+  const tx=X(t);
+  cs.forEach((c,i)=>{const y=top+i*lane+lane/2,k=keyDates(c),s=status(c);
+    const col=s.k==='now'?'var(--red)':s.k==='soon'?'var(--ink)':'var(--muted)';
+    const nm=c.vendor.length>(W<520?11:18)?c.vendor.slice(0,W<520?10:17)+'…':c.vendor;
+    let lx='';
+    const rv=Math.max(k.review,x0),ra=Math.min(k.r,x1);
+    if(ra>rv)lx+=`<rect x="${X(rv)}" y="${y-4}" width="${Math.max(2,X(ra)-X(rv))}" height="8" rx="2" fill="${col}" opacity=".22"/>`;
+    if(k.nd&&k.nd>=x0&&k.nd<=x1){const nx=X(k.nd);lx+=`<path class="mk" d="M${nx} ${y-7}L${nx+7} ${y}L${nx} ${y+7}L${nx-7} ${y}Z" fill="${col}"/>`;}
+    if(k.r<=x1)lx+=`<circle class="mk" cx="${X(k.r)}" cy="${y}" r="6" fill="var(--bg)" stroke="${col}" stroke-width="2.5"/>`;
+    else lx+=`<path d="M${R-10} ${y-6}L${R} ${y}L${R-10} ${y+6}" fill="none" stroke="${col}" stroke-width="2"/>`;
+    g+=`<g class="lane" tabindex="0" role="button" data-open="${esc(c.id)}" aria-label="${esc(c.vendor)}, ${esc(s.t)}"><rect class="hit" x="0" y="${y-lane/2+2}" width="${W}" height="${lane-4}" rx="6" fill="transparent"/><text x="0" y="${y+4}">${esc(nm)}</text>${lx}</g>`;
+  });
+  g+=`<line x1="${tx}" x2="${tx}" y1="${top-6}" y2="${H-6}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${tx+4}" y="${H-10}" style="font-weight:600">Today</text>`;
+  svg.innerHTML=g;
+}
+const ro=new ResizeObserver(()=>draw());ro.observe(fig);
+
+/* ---------- detail ---------- */
+let cur=null;
+function openDetail(id){
+  const c=S.contracts.find(x=>x.id===id);if(!c)return;cur=c;
+  const k=keyDates(c),s=status(c),L=levers(c),P=plan(c),v=vendorOf(c),est=estOf(c);
+  $('#detT').textContent=`${c.vendor}${c.product?' · '+c.product:''}`;
+  $('#detSub').innerHTML=`<span class="chip ${s.k}">${s.t}</span> ${esc(c.category)}`;
+  const term=(l,v2)=>`<div><b>${v2}</b><span>${l}</span></div>`;
+  $('#detBody').innerHTML=`<div class="terms">${term('per year',usd(c.cost))}${term('renews',esc(fmtY(k.r)))}${term('notice by',k.nd?esc(fmtY(k.nd)):c.auto?'Unknown':'Not auto')}${term('yearly increase',c.esc!=null&&c.esc!==''?esc(c.esc)+'%':'—')}${term('est. savings a year',usd(est))}</div>
+  <h3>Countdown</h3><ol class="plan">${P.map(p=>`<li class="${p.past?'past':''} ${p.hot&&!p.past?'hot':''}"><span class="d">${esc(fmtY(p.d))}</span><span>${esc(p.l)}${p.past?' (passed)':''}</span></li>`).join('')}</ol>
+  <h3>Levers (${L.length})</h3>${L.map(l=>`<div class="lev"><div class="h"><span>${esc(l.t)}</span>${l.est?`<span class="num">${usd(l.est)}/yr</span>`:''}</div>${l.p?`<p>${esc(l.p)}</p>`:''}<span class="src">${esc(l.src)}</span></div>`).join('')}
+  ${v?`<div class="vp"><b>How ${esc(v.name)} sells</b><p style="margin:6px 0">${esc(v.basis)}</p>${v.fye?`<p style="margin:6px 0">Fiscal year ends ${MONTHS[v.fye-1]}.</p>`:''}<span class="src">Starter vendor profile. Check before relying on it.</span></div>`:`<div class="vp">No vendor profile yet for ${esc(c.vendor)}. The levers above come from your contract and policy.</div>`}
+  <div class="vp"><b>What peers pay:</b> locked. Opens when 5 organizations like yours share terms for ${esc(c.category.toLowerCase())}.</div>
+  ${c.notes?`<p class="note">Notes: ${esc(c.notes)}</p>`:''}
+  <div id="draftBox" hidden><h3>Draft email to your account rep</h3><textarea id="draftT" style="min-height:220px"></textarea><div class="row-acts"><button class="btn ghost" id="copyDraft" type="button">Copy email</button></div></div>
+  <div class="row-acts"><button class="btn" id="draftBtn" type="button" ${sample?'':'hidden'}>Draft the renewal email</button><button class="btn ghost" id="negBtn" type="button">Have experts negotiate this</button><button class="btn ghost" id="editBtn" type="button">Edit</button><button class="btn ghost" id="delBtn" type="button">Delete</button></div>`;
+  $('#draftBtn').onclick=()=>draft(c,L);
+  $('#negBtn').onclick=()=>{$('#detDlg').close();openLead('desk',c.id)};
+  $('#editBtn').onclick=()=>{$('#detDlg').close();openForm(c)};
+  $('#delBtn').onclick=()=>{$('#detDlg').close();del(c.id)};
+  if(!$('#detDlg').open)$('#detDlg').showModal();
+}
+async function draft(c,L){
+  const box=$('#draftBox'),ta=$('#draftT'),b=$('#draftBtn');box.hidden=false;ta.value='Writing…';b.disabled=true;
+  const facts=[`Product: ${c.product||c.vendor}`,`Current price: ${usd(c.cost)} per year`,`Renewal date: ${fmtY(parse(c.renewal))}`,c.esc?`Yearly increase in contract: ${c.esc}%`:'',c.seats?`Seats: ${c.seats} paid, ${c.active??'unknown'} in use`:''].filter(Boolean).join('\n');
+  const asks=L.filter(l=>l.src!=='Your policy').slice(0,4).map(l=>'- '+l.t).join('\n');
+  const prompt=`Write a short, courteous email from ${S.org.name||'our organization'} to our account representative at ${c.vendor}. Purpose: open a review of the upcoming renewal and ask for specific concessions before we commit. Use only these facts, and do not invent prices, discounts, benchmarks or competitor names:\n${facts}\n\nPoints to raise (rephrase naturally, keep the most important first):\n${asks}\n\nStart with a line "Subject: ...". Under 170 words. Plain text, no placeholders other than [Your name] at the end.`;
+  try{const r=await sample(prompt,{onText:({text})=>{ta.value=text}});ta.value=r.text}catch(e){ta.value=e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'Couldn\'t draft the email from this view.'}
+  b.disabled=false;
+  $('#copyDraft').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);toast('Email copied')}catch{ta.select();toast('Select and copy the text')}};
+}
+
+/* ---------- add / edit ---------- */
+const F=id=>$('#f_'+id);
+$('#f_category').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+$('#o_fy').innerHTML=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+let editing=null;
+function openAdd(){editing=null;$('#stepA').hidden=false;$('#stepB').hidden=true;$('#addT').textContent='Add a contract';$('#addSub').hidden=false;$('#paste').value='';$('#readStatus').textContent=sample?'':'Reading contracts needs Claude, which isn\'t available in this view. You can enter the terms by hand.';$('#readBtn').hidden=!sample;$('#drop').hidden=!sample;$('#paste').hidden=!sample;$('#addDlg').showModal()}
+function openForm(c,ai){
+  editing=c&&c.id?c.id:null;const d=c||{};
+  $('#addT').textContent=editing?'Edit contract':'Check the terms';$('#addSub').hidden=true;
+  $('#stepA').hidden=true;$('#stepB').hidden=false;
+  const set=(k,v)=>{const el=F(k);if(el.type==='checkbox')el.checked=!!v;else el.value=v??''};
+  set('vendor',d.vendor);set('product',d.product);set('category',d.category||'Other');set('cost',d.cost);set('renewal',d.renewal);set('term',d.term||12);set('auto',d.auto);set('notice',d.notice);set('esc',d.esc);set('basis',d.basis||'');set('seats',d.seats);set('active',d.active);set('count',d.count);set('tier',d.tier);set('notes',d.notes);
+  document.querySelectorAll('#stepB .ai').forEach(e=>e.remove());
+  const ev=$('#evidence');ev.innerHTML='';
+  if(ai){Object.keys(ai.found).forEach(k=>{const el=F(k);const lab=el&&el.closest('label');if(lab){const s=document.createElement('span');s.className='ai';s.textContent='from document';(lab.firstChild.nodeType===3?lab.insertBefore(s,lab.firstChild.nextSibling):lab.appendChild(s))}});
+    const q=Object.entries(ai.ev||{}).filter(([,v])=>v);if(q.length){ev.innerHTML='<h3 style="margin-top:18px">Where we found it</h3>'+q.map(([k,v])=>`<p class="note" style="margin:4px 0"><b>${esc(k.replace(/_/g,' '))}:</b> “${esc(String(v).slice(0,160))}”</p>`).join('')+'<p class="note">Check each term against the document before saving.</p>'}}
+  if(!$('#addDlg').open)$('#addDlg').showModal();
+}
+const num=v=>v===''||v==null?null:+v;
+$('#stepB').onsubmit=e=>{e.preventDefault();
+  const c={id:editing||uid(),vendor:F('vendor').value.trim(),product:F('product').value.trim(),category:F('category').value,cost:num(F('cost').value),renewal:F('renewal').value,term:num(F('term').value),auto:F('auto').checked,notice:num(F('notice').value),esc:num(F('esc').value),basis:F('basis').value,seats:num(F('seats').value),active:num(F('active').value),count:num(F('count').value),tier:num(F('tier').value),notes:F('notes').value.trim()};
+  if(!c.vendor||!c.renewal||c.cost==null)return;
+  if(S.example&&!editing){S.example=false;S.contracts=[];S.org={name:'',type:S.org.type,size:S.org.size,fy:S.org.fy,quote:S.org.quote}}
+  if(editing)S.contracts=S.contracts.map(x=>x.id===editing?c:x);else S.contracts.push(c);
+  $('#addDlg').close();save();render();toast(editing?'Contract updated':'Contract added');setTimeout(()=>openDetail(c.id),50);
+};
+$('#manualBtn').onclick=()=>openForm({renewal:'',auto:true,term:12});
+
+/* PDF / text reading */
+let docText='';
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
+async function pdfText(file){
+  const st=$('#readStatus');
+  if(!window.pdfjsLib){st.textContent='Loading the PDF reader…';await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+  const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  let out='';const n=Math.min(pdf.numPages,40);
+  for(let i=1;i<=n;i++){st.textContent=`Reading page ${i} of ${pdf.numPages}…`;const p=await pdf.getPage(i);const tc=await p.getTextContent();out+=tc.items.map(x=>x.str).join(' ')+'\n'}
+  return out;
+}
+async function takeFile(file){
+  if(!file)return;const st=$('#readStatus');
+  try{docText=/\.pdf$/i.test(file.name)||file.type==='application/pdf'?await pdfText(file):await file.text();
+    if(docText.replace(/\s/g,'').length<40){st.textContent='No readable text found. It may be a scanned image. Paste the text instead, or enter the terms by hand.';return}
+    $('#paste').value=docText.slice(0,60000);st.textContent=`${file.name} read. Press "Read the terms".`;
+  }catch(e){st.textContent='Couldn\'t open that file. Paste the text instead, or enter the terms by hand.'}
+}
+$('#file').onchange=e=>takeFile(e.target.files[0]);
+const dz=$('#drop');
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');takeFile(e.dataTransfer.files[0])};
+function pj(t){const m=t.match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null}
+$('#readBtn').onclick=async()=>{
+  const text=$('#paste').value.trim(),st=$('#readStatus'),b=$('#readBtn');
+  if(text.length<40){st.textContent='Add a file or paste the contract text first.';return}
+  b.disabled=true;st.textContent='Claude is reading the terms…';
+  const prompt=`You extract commercial terms from a software contract, order form, renewal quote or invoice for a nonprofit or university. Return ONLY a JSON object with these keys:
+vendor (string), product (string), category (one of: ${CATS.join(' | ')}), annual_cost (number, USD per year; multiply monthly by 12), renewal_date (YYYY-MM-DD: the date the current term ends or renews; compute from start date plus term if needed), term_months (number), auto_renew (true or false), notice_days (number of days of notice needed to cancel or not renew), escalator_pct (yearly price increase or cap, in percent), pricing_basis (one of: users | records | flat | transaction), seats (number of licensed users), record_tier (contact or record limit of the current tier), evidence (object mapping each key you filled to a short exact quote from the document, under 120 characters).
+Use null for anything the document does not state. Never guess. Today is ${iso(today())}.
+
+DOCUMENT:
+${text.slice(0,60000)}`;
+  try{
+    let v=null;
+    if(typeof sample.json==='function'){try{v=await sample.json(prompt)}catch(e){if(e&&e.code)throw e}}
+    if(!v||typeof v!=='object'){const r=await sample(prompt);v=pj(r.text)}
+    if(!v)throw new Error('parse');
+    const m={vendor:v.vendor,product:v.product,category:CATS.includes(v.category)?v.category:null,cost:v.annual_cost,renewal:/^\d{4}-\d{2}-\d{2}$/.test(v.renewal_date||'')?v.renewal_date:null,term:v.term_months,auto:v.auto_renew,notice:v.notice_days,esc:v.escalator_pct,basis:['users','records','flat','transaction'].includes(v.pricing_basis)?v.pricing_basis:null,seats:v.seats,tier:v.record_tier};
+    const found={};Object.entries(m).forEach(([k,x])=>{if(x!=null&&x!=='')found[k]=1});
+    const c={term:12,category:'Other',...Object.fromEntries(Object.entries(m).filter(([,x])=>x!=null&&x!==''))};
+    st.textContent='';openForm(c,{found,ev:v.evidence&&typeof v.evidence==='object'?v.evidence:{}});
+  }catch(e){st.textContent=e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':e&&e.code==='not_granted'?'Claude isn\'t available in this view. Enter the terms by hand.':'Couldn\'t read the terms. Try pasting the key pages, or enter them by hand.'}
+  b.disabled=false;
+};
+
+/* ---------- delete / undo ---------- */
+function del(id){const i=S.contracts.findIndex(x=>x.id===id);if(i<0)return;lastDeleted={c:S.contracts[i],i};S.contracts.splice(i,1);save();render();toast('Contract deleted',()=>{S.contracts.splice(lastDeleted.i,0,lastDeleted.c);save();render()})}
+let tT=null;function toast(msg,undo){const t=$('#toast');$('#toastT').textContent=msg;const u=$('#toastU');u.hidden=!undo;u.onclick=()=>{undo();t.classList.remove('on')};t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),undo?7000:2600)}
+
+/* ---------- org ---------- */
+function openOrg(){const o=S.org;$('#o_name').value=o.name||'';$('#o_type').value=o.type||'np';$('#o_size').value=o.size||'m';$('#o_fy').value=o.fy||7;$('#o_quote').value=o.quote??'';$('#orgDlg').showModal()}
+$('#orgForm').onsubmit=e=>{e.preventDefault();S.org={name:$('#o_name').value.trim(),type:$('#o_type').value,size:$('#o_size').value,fy:+$('#o_fy').value,quote:num($('#o_quote').value)};$('#orgDlg').close();save();render();toast('Organization saved')};
+
+/* ---------- leads (upsell) ---------- */
+let leadKind='desk';
+function openLead(kind,cid){
+  leadKind=kind;const real=S.contracts;
+  $('#leadT').textContent=kind==='pro'?'Join the Pro waitlist':'Have experts negotiate a contract';
+  $('#leadWhat').textContent=kind==='pro'?'We\'ll let you know when Pro opens and how pricing works.':'A negotiator reviews the contract and replies within two business days with what they think is possible. You decide whether to go ahead.';
+  $('#leadPick').hidden=kind==='pro'||!real.length;
+  $('#l_contract').innerHTML=real.map(c=>`<option value="${esc(c.id)}" ${c.id===cid?'selected':''}>${esc(c.vendor)} · ${usd(c.cost)}/yr · renews ${esc(fmtY(parse(c.renewal)))}</option>`).join('');
+  $('#leadConsent').textContent=kind==='pro'?'Sends your email and organization name to the GottaBudge team.':'Sends your email, organization name and this contract\'s vendor, cost, dates and terms to the GottaBudge team.';
+  $('#leadStatus').textContent=mode==='db'?'':'Sending needs you signed in and working in your own stack (not the example).';
+  $('#leadSend').disabled=mode!=='db';$('#leadDlg').showModal();
+}
+$('#leadForm').onsubmit=async e=>{e.preventDefault();if(mode!=='db')return;
+  const c=leadKind==='desk'?S.contracts.find(x=>x.id===$('#l_contract').value):null;
+  const req={kind:leadKind,at:Date.now(),email:$('#l_email').value.trim(),note:$('#l_note').value.trim(),contract:c?{vendor:c.vendor,product:c.product,category:c.category,cost:c.cost,renewal:c.renewal,auto:c.auto,notice:c.notice,esc:c.esc,seats:c.seats,active:c.active,est:Math.round(estOf(c))}:null};
+  S.requests=[...(S.requests||[]),req].slice(-50);
+  $('#leadSend').disabled=true;$('#leadStatus').textContent='Sending…';
+  try{await db.doc('leads/'+me).set({org:{name:S.org.name,type:S.org.type,size:S.org.size},requests:S.requests});save();$('#leadDlg').close();toast(leadKind==='pro'?'You\'re on the waitlist':'Request sent')}
+  catch(err){$('#leadStatus').textContent='Couldn\'t send from this view. Try again later.'}
+  $('#leadSend').disabled=false;
+};
+
+/* ---------- persistence ---------- */
+function local(){try{localStorage.setItem('gb.stack',JSON.stringify(S))}catch{}}
+function save(){if(S.example)return;clearTimeout(saveT);saveT=setTimeout(flush,700)}
+async function flush(){
+  if(mode!=='db'){mode='local';local();render();return}
+  if(writing){queued=true;return}writing=true;
+  try{await db.collection('data/users/'+me).doc('stack').set(JSON.parse(JSON.stringify(S)));if(S.share)await db.doc('pool/'+me).set({cohort:{type:S.org.type,size:S.org.size},items:S.contracts.map(c=>({vendor:c.vendor,product:c.product,category:c.category,cost:c.cost,term:c.term,esc:c.esc,basis:c.basis,seats:c.seats})),at:Date.now()});}
+  catch(e){mode='local';local();render()}
+  writing=false;if(queued){queued=false;flush()}
+}
+$('#shareCk').onchange=async e=>{S.share=e.target.checked;if(!S.share&&mode==='db'){try{await db.doc('pool/'+me).delete()}catch{}}save();render()};
+async function connect(){
+  try{const raw=localStorage.getItem('gb.stack');if(raw){const v=JSON.parse(raw);if(v&&Array.isArray(v.contracts)&&!v.example){S=v;mode='local';render()}}}catch{}
+  if(!window.claude||!window.claude.use)return;
+  claude.use('sample').then(s=>{sample=s;if(s&&$('#addDlg').open&&!$('#stepA').hidden)openAdd()});
+  try{
+    db=await claude.use('db');usr=await claude.use('user');me=usr?await usr.id():null;
+    if(!db||!me)return;
+    const timer=new Promise(r=>setTimeout(()=>r('t'),10000));
+    const snap=await Promise.race([db.collection('data/users/'+me).doc('stack').get(),timer]);
+    if(snap==='t')return;
+    if(snap.exists){const v=snap.data();if(v&&Array.isArray(v.contracts)){S={requests:[],share:false,...JSON.parse(JSON.stringify(v)),example:false};mode='db';render();return}}
+    mode='db';if(!S.example)flush();render();
+  }catch(e){}
+}
+
+/* ---------- wiring ---------- */
+$('#addBtn').onclick=openAdd;$('#orgBtn').onclick=openOrg;
+$('#proBtn').onclick=()=>openLead('pro');$('#deskBtn').onclick=()=>openLead('desk',S.contracts[0]&&S.contracts[0].id);
+$('#freshBtn').onclick=()=>{S={org:{name:'',type:'np',size:'m',fy:7,quote:25000},contracts:[],requests:[],share:false,example:false};save();render();openOrg()};
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){openDetail(o.dataset.open);return}if(e.target.closest('[data-add]'))openAdd();const cl=e.target.closest('[data-close]');if(cl)cl.closest('dialog').close()});
+svg.addEventListener('keydown',e=>{const o=e.target.closest('[data-open]');if(o&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDetail(o.dataset.open)}});
+$('#copyCsv').onclick=async()=>{const h=['Vendor','Product','Category','Cost per year','Renewal','Auto-renew','Notice days','Notice by','Yearly increase %','Status','Est. savings'];const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};const rows=S.contracts.map(c=>{const k=keyDates(c);return[c.vendor,c.product,c.category,c.cost,c.renewal,c.auto?'yes':'no',c.notice,k.nd?iso(k.nd):'',c.esc,status(c).t,Math.round(estOf(c))].map(q).join(',')});try{await navigator.clipboard.writeText([h.join(','),...rows].join('\n'));toast('Copied as CSV')}catch{toast('Couldn\'t copy from this view')}};
+
+render();connect();
+}
+</script>
+</body>
+</html>
