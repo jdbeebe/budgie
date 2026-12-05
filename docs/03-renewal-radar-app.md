@@ -17,6 +17,28 @@ Live version: <https://claude.ai/artifact/FkQrmxevztZdBJSWErXKxP> · Source: [`.
 
 ![Contract detail](screenshots/app-contract-detail.png)
 
+## Examples and reports
+
+- **See an example** (header button) shows an example contract list at any time without touching your own. **Show another example** loads a different made-up organization (a public university foundation, a children's hospital foundation, a food bank, a prep school, an arts nonprofit), with contracts generated fresh each time. **Back to my stack** returns you. Adding a contract while viewing an example switches back to your own list first.
+- **Reports:** 10 reports built from whichever contract list is on screen:
+
+| # | Report | What it shows |
+|---|---|---|
+| 1 | Renewal calendar | What renews each month for the next year, and the heaviest month |
+| 2 | Notice deadlines | Last day to act before each auto-renewal; missed windows; missing notice periods |
+| 3 | Savings found | Every lever with a dollar estimate, ranked |
+| 4 | Spend by category | Share of spend per category and overlapping tools |
+| 5 | Price increase exposure | What yearly increases add over 3 years, and what a 3% cap would save |
+| 6 | Seats and tiers | Unused seats and records near a pricing tier |
+| 7 | Vendor concentration | Share of spend per vendor and the top-three share |
+| 8 | Next-year budget | Projected cost for the next fiscal year if everything renews as written |
+| 9 | Negotiation priorities | Contracts ranked by savings and urgency, with the first move for each |
+| 10 | Board summary | One page of key figures and top actions for a CFO or finance committee |
+
+  Each report's figures are calculated in the page. **Regenerate** asks Claude for a fresh write-up from a different angle; **Go deeper** adds second-order effects, questions for each vendor and what data is missing. Claude is told to use only the report's numbers. **Previous/Next report** pages through all 10, and **Copy report** copies the figures plus Claude's text. Outside Claude, the figures still work; the write-ups don't.
+
+![Reports](screenshots/app-reports.png)
+
 ## How it leads to paid tiers
 
 - **"Have experts negotiate this"** sends the contract details and the user's email to the owner (`leads/<user>` in the artifact database). It's the lead for the Negotiation Desk.
@@ -35,4 +57,4 @@ Only the artifact owner and editors can read `leads` and `pool`.
 
 ## Screenshots
 
-- [Laptop](screenshots/app-laptop.png) · [Laptop, dark](screenshots/app-laptop-dark.png) · [Phone](screenshots/app-phone.png) · [Contract detail](screenshots/app-contract-detail.png)
+- [Laptop](screenshots/app-laptop.png) · [Reports](screenshots/app-reports.png) · [Board summary report](screenshots/app-report-board.png) · [Another example](screenshots/app-another-example.png) · [Laptop, dark](screenshots/app-laptop-dark.png) · [Phone](screenshots/app-phone.png) · [Contract detail](screenshots/app-contract-detail.png)

@@ -8,7 +8,7 @@ GottaBudge helps universities, hospital foundations and nonprofits manage, cut a
 
 The plan is a **self-serve free tool that leads to paid tiers**:
 
-1. **Free: Renewal Radar.** Upload contracts. Get every renewal and notice deadline on a timeline, plus specific levers for each contract.
+1. **Free: Renewal Radar.** Upload contracts. Get every renewal and notice deadline on a timeline, specific levers for each contract, and 10 reports Claude can rewrite or expand.
 2. **Pro: Budget Desk.** Peer price benchmarks, negotiation playbooks for each vendor, a "Cut 15%" planner and board reports.
 3. **Negotiation Desk.** Experts run the renewal for you, for 20% of first-year savings. No savings, no fee.
 4. **Enterprise.** Multi-unit accounts (central office, athletics, colleges, foundations) with procurement-compliance workflows.

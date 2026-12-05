@@ -117,6 +117,20 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 32px)}
 .toast.on{display:flex}
 .toast button{background:none;border:0;color:var(--bg);font-weight:700;text-decoration:underline;min-height:36px}
+.reps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;max-width:1400px}
+.rep{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);min-height:128px}
+.rep:hover{border-color:var(--ink)}
+.rep:focus-visible{outline:3px solid #2f9e64;outline-offset:2px}
+.rep .n{font-size:13px;color:var(--muted)}
+.rep b{font-size:16px}
+.rep .num{font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:auto}
+.rep span.s{font-size:13px;color:var(--muted)}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;max-width:1400px}
+.sec-h p{margin:0 0 12px}
+.find{font-size:17px;font-weight:600;margin:0 0 14px}
+.rb ul{margin:6px 0 16px;padding-left:20px}
+.rb table{margin-bottom:16px}
+.ai-text{white-space:pre-wrap;margin:8px 0;font-size:15px}
 .foot{padding:18px max(5vw,16px) 40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 [hidden]{display:none!important}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.figs{padding:22px max(5vw,16px)}.figs .row{grid-template-columns:repeat(3,minmax(0,1fr))}.radar{padding:20px max(5vw,16px)}.grid2{grid-template-columns:minmax(0,1fr)}}
@@ -129,11 +143,12 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
 <header class="top">
   <div class="brand"><img class="mark" src="assets/mark-192.png" alt="" width="40" height="40"><b>GottaBudge</b><span>Renewal Radar</span><span class="tag">Free</span></div>
   <div class="acts">
+    <button class="btn ghost" id="exampleBtn" type="button">See an example</button>
     <button class="btn ghost" id="orgBtn" type="button">Organization</button>
     <button class="btn" id="addBtn" type="button">Add a contract</button>
   </div>
 </header>
-<div class="example" id="exBar"><span><b>You're looking at an example stack.</b> Add your first contract and it replaces the examples.</span><button class="btn link" id="freshBtn" type="button">Start with an empty stack</button></div>
+<div class="example" id="exBar"><span id="exMsg"></span><button class="btn link" id="backBtn" type="button">Back to my stack</button><button class="btn link" id="anotherBtn" type="button">Show another example</button><button class="btn link" id="freshBtn" type="button">Start with an empty stack</button></div>
 <section class="hero">
   <div class="figs" id="figs"></div>
   <div class="radar">
@@ -155,6 +170,10 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
       <p class="note">Two tools in one category are flagged as possible overlap.</p>
     </div>
   </div>
+</section>
+<section class="band" style="padding-top:0">
+  <div class="sec-h"><h2>Reports</h2><p class="note">Built from the contracts above. Open one, then regenerate it for a fresh read from Claude, or go deeper for more.</p></div>
+  <div class="reps" id="reps"></div>
 </section>
 <section class="band" style="padding-top:0">
   <div class="cards">
@@ -250,6 +269,16 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
     <div class="status" id="leadStatus" role="status"></div>
     <div class="row-acts"><button class="btn" type="submit" id="leadSend">Send</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
   </form>
+</dialog>
+
+<dialog id="repDlg" aria-labelledby="repT">
+  <div class="dh"><div><p class="note" style="margin:0" id="repN"></p><h2 id="repT" style="margin:0"></h2></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <p class="find" id="repFind"></p>
+    <div class="rb" id="repBody"></div>
+    <div class="vp" id="aiBox"><b>Claude's read</b><div class="ai-text" id="aiText"></div><div class="row-acts"><button class="btn" id="regenBtn" type="button">Write Claude's read</button><button class="btn ghost" id="deeperBtn" type="button" hidden>Go deeper</button></div></div>
+    <div class="row-acts"><button class="btn ghost" id="prevRep" type="button">Previous report</button><button class="btn ghost" id="nextRep" type="button">Next report</button><button class="btn ghost" id="copyRep" type="button">Copy report</button></div>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button type="button" id="toastU" hidden>Undo</button></div>
@@ -359,7 +388,7 @@ function plan(c){
 
 /* ---------- render ---------- */
 function render(){
-  $('#exBar').hidden=!S.example;
+  renderEx();
   const cs=S.contracts,t=today();
   const spend=cs.reduce((s,c)=>s+(+c.cost||0),0);
   const up=cs.filter(c=>{const r=parse(c.renewal);return r&&r>=t&&days(t,r)<=180}).length;
@@ -377,7 +406,8 @@ function render(){
   $('#cats').innerHTML=Object.entries(by).sort((a,b)=>b[1].s-a[1].s).map(([k,v])=>`<div class="cat"><div class="t"><span>${esc(k)}${v.n>1&&OVERLAP.has(k)?' · <b>'+v.n+' tools</b>':''}</span><span class="nw">${usd(v.s)}</span></div><div class="bar"><i style="width:${(v.s/max*100).toFixed(1)}%"></i></div></div>`).join('')||'<p class="note">Nothing yet.</p>';
   $('#shareCk').checked=!!S.share;
   $('#shareNote').textContent=S.share?(mode==='db'?`Pooled anonymously: ${cs.length} contract${cs.length===1?'':'s'}.`:'Pooling starts once you\'re signed in and using your own stack.'):'';
-  $('#saveNote').textContent=mode==='db'?'Saved to your Claude account.':mode==='local'?'Saved in this browser only.':'Example data, not saved.';
+  $('#saveNote').textContent=S.example?(S.demo?'Viewing an example. Your own stack is unchanged.':'Example data, not saved.'):mode==='db'?'Saved to your Claude account.':mode==='local'?'Saved in this browser only.':'Example data, not saved.';
+  renderReports();
   draw();
 }
 const svg=$('#svg'),fig=$('#fig');
@@ -461,7 +491,8 @@ const num=v=>v===''||v==null?null:+v;
 $('#stepB').onsubmit=e=>{e.preventDefault();
   const c={id:editing||uid(),vendor:F('vendor').value.trim(),product:F('product').value.trim(),category:F('category').value,cost:num(F('cost').value),renewal:F('renewal').value,term:num(F('term').value),auto:F('auto').checked,notice:num(F('notice').value),esc:num(F('esc').value),basis:F('basis').value,seats:num(F('seats').value),active:num(F('active').value),count:num(F('count').value),tier:num(F('tier').value),notes:F('notes').value.trim()};
   if(!c.vendor||!c.renewal||c.cost==null)return;
-  if(S.example&&!editing){S.example=false;S.contracts=[];S.org={name:'',type:S.org.type,size:S.org.size,fy:S.org.fy,quote:S.org.quote}}
+  if(S.demo&&!editing){S=mine;mine=null}
+  else if(S.example&&!editing){S.example=false;S.contracts=[];S.org={name:'',type:S.org.type,size:S.org.size,fy:S.org.fy,quote:S.org.quote}}
   if(editing)S.contracts=S.contracts.map(x=>x.id===editing?c:x);else S.contracts.push(c);
   $('#addDlg').close();save();render();toast(editing?'Contract updated':'Contract added');setTimeout(()=>openDetail(c.id),50);
 };
@@ -530,10 +561,10 @@ function openLead(kind,cid){
   $('#leadPick').hidden=kind==='pro'||!real.length;
   $('#l_contract').innerHTML=real.map(c=>`<option value="${esc(c.id)}" ${c.id===cid?'selected':''}>${esc(c.vendor)} · ${usd(c.cost)}/yr · renews ${esc(fmtY(parse(c.renewal)))}</option>`).join('');
   $('#leadConsent').textContent=kind==='pro'?'Sends your email and organization name to the GottaBudge team.':'Sends your email, organization name and this contract\'s vendor, cost, dates and terms to the GottaBudge team.';
-  $('#leadStatus').textContent=mode==='db'?'':'Sending needs you signed in and working in your own stack (not the example).';
-  $('#leadSend').disabled=mode!=='db';$('#leadDlg').showModal();
+  $('#leadStatus').textContent=mode==='db'&&!S.example?'':'Sending needs you signed in and working in your own stack (not the example).';
+  $('#leadSend').disabled=mode!=='db'||!!S.example;$('#leadDlg').showModal();
 }
-$('#leadForm').onsubmit=async e=>{e.preventDefault();if(mode!=='db')return;
+$('#leadForm').onsubmit=async e=>{e.preventDefault();if(mode!=='db'||S.example)return;
   const c=leadKind==='desk'?S.contracts.find(x=>x.id===$('#l_contract').value):null;
   const req={kind:leadKind,at:Date.now(),email:$('#l_email').value.trim(),note:$('#l_note').value.trim(),contract:c?{vendor:c.vendor,product:c.product,category:c.category,cost:c.cost,renewal:c.renewal,auto:c.auto,notice:c.notice,esc:c.esc,seats:c.seats,active:c.active,est:Math.round(estOf(c))}:null};
   S.requests=[...(S.requests||[]),req].slice(-50);
@@ -555,7 +586,7 @@ async function flush(){
 }
 $('#shareCk').onchange=async e=>{S.share=e.target.checked;if(!S.share&&mode==='db'){try{await db.doc('pool/'+me).delete()}catch{}}save();render()};
 async function connect(){
-  try{const raw=localStorage.getItem('gb.stack');if(raw){const v=JSON.parse(raw);if(v&&Array.isArray(v.contracts)&&!v.example){S=v;mode='local';render()}}}catch{}
+  try{const raw=localStorage.getItem('gb.stack');if(raw){const v=JSON.parse(raw);if(v&&Array.isArray(v.contracts)&&!v.example){if(S.demo)mine=v;else S=v;mode='local';render()}}}catch{}
   if(!window.claude||!window.claude.use)return;
   claude.use('sample').then(s=>{sample=s;if(s&&$('#addDlg').open&&!$('#stepA').hidden)openAdd()});
   try{
@@ -564,16 +595,148 @@ async function connect(){
     const timer=new Promise(r=>setTimeout(()=>r('t'),10000));
     const snap=await Promise.race([db.collection('data/users/'+me).doc('stack').get(),timer]);
     if(snap==='t')return;
-    if(snap.exists){const v=snap.data();if(v&&Array.isArray(v.contracts)){S={requests:[],share:false,...JSON.parse(JSON.stringify(v)),example:false};mode='db';render();return}}
+    if(snap.exists){const v=snap.data();if(v&&Array.isArray(v.contracts)){const own={requests:[],share:false,...JSON.parse(JSON.stringify(v)),example:false,demo:false};if(S.demo)mine=own;else S=own;mode='db';render();return}}
     mode='db';if(!S.example)flush();render();
   }catch(e){}
 }
 
+/* ---------- examples ---------- */
+let mine=null,exI=0;
+const rnd=(a,b)=>a+Math.random()*(b-a),rint=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const EX_ORGS=[
+ {name:'Lakeside University Advancement',type:'privu',size:'l',fy:7,quote:25000},
+ {name:'Northfield State University Foundation',type:'pubu',size:'xl',fy:7,quote:50000},
+ {name:'Riverbend Children\'s Hospital Foundation',type:'hosp',size:'m',fy:10,quote:25000},
+ {name:'Harbor Valley Food Bank',type:'np',size:'m',fy:1,quote:10000},
+ {name:'St. Brendan Preparatory School',type:'k12',size:'s',fy:7,quote:10000},
+ {name:'Metro Arts Alliance',type:'np',size:'m',fy:9,quote:15000}];
+const POOL=[
+ ['Blackbaud','Raiser\'s Edge NXT','CRM',[28000,90000],'records',[60,90],1,1],
+ ['Salesforce','Nonprofit Cloud','CRM',[18000,70000],'users',[30,60],1,0],
+ ['Bloomerang','Bloomerang CRM','CRM',[6000,18000],'records',[30],0,1],
+ ['EverTrue','ThankView','Engagement & video',[9000,22000],'users',[30,60],1,0],
+ ['Gravyty','Gratavid','Engagement & video',[5000,12000],'users',[30],1,0],
+ ['iWave','iWave Platform','Research & analytics',[12000,30000],'users',[60],1,0],
+ ['DonorSearch','DonorSearch Enhanced','Research & analytics',[8000,20000],'users',[30,60],0,0],
+ ['WealthEngine','WealthEngine Pro','Research & analytics',[10000,26000],'records',[60],0,0],
+ ['Classy','Classy Pro','Online giving',[6000,15000],'transaction',[30],0,0],
+ ['GiveCampus','Giving Day Platform','Online giving',[7000,20000],'flat',[60],0,0],
+ ['Mailchimp','Standard','Marketing & email',[2400,9000],'records',[0],0,1],
+ ['Constant Contact','Plus','Marketing & email',[2000,7000],'records',[0],0,1],
+ ['Cvent','Event Management','Events & community',[12000,30000],'flat',[60,90],0,0],
+ ['OneCause','Event Fundraising','Events & community',[5000,14000],'transaction',[30],0,0],
+ ['Hivebrite','Alumni Community','Events & community',[15000,40000],'flat',[90],0,0],
+ ['Double the Donation','Matching Gifts','Other',[2500,6000],'flat',[30],0,0]];
+function genExample(i){
+  const o={...EX_ORGS[i]},sc={s:.5,m:.8,l:1,xl:1.4}[o.size]||1,t=today();
+  const crm=pick(POOL.filter(p=>p[2]==='CRM')),rest=POOL.filter(p=>p[2]!=='CRM').sort(()=>Math.random()-.5).slice(0,rint(6,8));
+  const cs=[crm,...rest].map(p=>{const c={id:uid(),vendor:p[0],product:p[1],category:p[2],cost:Math.round(rnd(...p[3])*sc/100)*100,renewal:iso(add(t,rint(8,340))),term:pick([12,12,12,24,36]),auto:Math.random()<.85,notice:pick(p[5]),esc:pick([0,3,3,4,5,5,6,7,8]),basis:p[4],notes:''};
+    if(p[6]&&Math.random()<.7){c.seats=rint(5,30);c.active=c.seats-rint(0,Math.floor(c.seats/2))}
+    if(p[7]&&Math.random()<.8){c.tier=pick([25000,50000,100000,250000]);c.count=Math.round(c.tier*rnd(.82,1.03)/100)*100}
+    return c});
+  return{org:o,contracts:cs,requests:[],share:false,example:true};
+}
+function showExample(another){
+  if(!S.example)mine=S;
+  if(another){exI=(exI+1)%EX_ORGS.length;S=genExample(exI)}else{exI=0;S={org:{...EX_ORG},contracts:ex(),requests:[],share:false,example:true}}
+  S.demo=!!mine;render();window.scrollTo({top:0,behavior:'smooth'});toast(`Showing ${S.org.name} (example)`);
+}
+function backToMine(){if(!mine)return;S=mine;mine=null;render();toast('Back to your stack')}
+function renderEx(){
+  $('#exBar').hidden=!S.example;$('#exampleBtn').hidden=!!S.example;
+  $('#exMsg').innerHTML=S.demo?`<b>Viewing an example: ${esc(S.org.name)}.</b> Your own stack is unchanged.`:`<b>You're looking at an example stack.</b> Add your first contract and it replaces the examples.`;
+  $('#backBtn').hidden=!S.demo;$('#freshBtn').hidden=!!S.demo;
+}
+
+/* ---------- reports ---------- */
+const pct=x=>isFinite(x)?Math.round(x*100)+'%':'—';
+const nextFY=()=>{const t=today(),m=(S.org.fy||7)-1;let d=new Date(t.getFullYear(),m,1);if(d<=t)d=new Date(t.getFullYear()+1,m,1);return d};
+const add3=(c,cap)=>{let e=(+c.esc||0)/100;if(cap!=null)e=Math.min(e,cap);return (c.cost||0)*((1+e)+(1+e)**2+(1+e)**3-3)};
+const REPORTS=[
+ {id:'renewals',title:'Renewal calendar',blurb:'What renews each month for the next year',run(cs){
+  const t=today(),rows=[];let busy=null;
+  for(let m=0;m<12;m++){const a=new Date(t.getFullYear(),t.getMonth()+m,1),b=new Date(t.getFullYear(),t.getMonth()+m+1,1);const hit=cs.filter(c=>{const r=parse(c.renewal);return r&&r>=a&&r<b&&r>=t});if(!hit.length)continue;const sum=hit.reduce((s,c)=>s+c.cost,0);rows.push([a.toLocaleDateString('en-US',{month:'long',year:'numeric'}),hit.map(c=>c.vendor).join(', '),usd(sum)]);if(!busy||sum>busy.s)busy={m:rows[rows.length-1][0],s:sum,n:hit.length}}
+  const n=cs.filter(c=>{const r=parse(c.renewal);return r&&r>=t&&days(t,r)<=365}).length;
+  return{fig:`${n} in 12 mo`,find:busy?`${busy.m} is your heaviest month: ${busy.n} renewal${busy.n>1?'s':''} worth ${usd(busy.s)}.`:'Nothing renews in the next 12 months.',tables:[{h:['Month','Renewing','Value'],rows,num:[2]}],bullets:busy?[`Start reviews for ${busy.m} about 4 months ahead so they don't all land at once.`]:[]}}},
+ {id:'deadlines',title:'Notice deadlines',blurb:'Your last day to act before auto-renewal',run(cs){
+  const t=today(),au=cs.filter(c=>c.auto).map(c=>({c,...keyDates(c)})).sort((a,b)=>(a.nd||a.r)-(b.nd||b.r));
+  const missed=au.filter(x=>x.nd&&x.nd<t),next=au.find(x=>x.nd&&x.nd>=t),unknown=au.filter(x=>!x.nd);
+  const rows=au.map(x=>[x.c.vendor,x.nd?fmtY(x.nd):'Not recorded',x.nd?(x.nd<t?`Passed ${days(x.nd,t)} days ago`:`${days(t,x.nd)} days left`):'—',fmtY(x.r),usd(x.c.cost)]);
+  return{fig:`${missed.length} missed`,find:`${missed.length} notice window${missed.length===1?'':'s'} already passed (${usd(missed.reduce((s,x)=>s+x.c.cost,0))} renewing on current terms).${next?` Next: ${next.c.vendor} in ${days(t,next.nd)} days.`:''}`,tables:[{h:['Vendor','Notice by','Time','Renews','Per year'],rows,num:[4]}],bullets:[...(unknown.length?[`${unknown.length} auto-renewing contract${unknown.length>1?'s have':' has'} no notice period recorded: ${unknown.map(x=>x.c.vendor).join(', ')}.`]:[]),...(missed.length?['For missed windows, ask the vendor in writing to open the renewal anyway, and calendar next year now.']:[])]}}},
+ {id:'savings',title:'Savings found',blurb:'Every lever with a dollar estimate',run(cs){
+  const rows=[];let tot=0;cs.forEach(c=>levers(c).filter(l=>l.est>0).forEach(l=>{rows.push([c.vendor,l.t,usd(l.est)]);tot+=l.est}));
+  rows.sort((a,b)=>+b[2].replace(/\D/g,'')-+a[2].replace(/\D/g,''));
+  return{fig:usdK(tot),find:`About ${usd(tot)} a year in estimated savings across ${rows.length} lever${rows.length===1?'':'s'}.`,tables:[{h:['Vendor','Lever','Est. per year'],rows,num:[2]}],bullets:['Overlap savings assume the other tool can do the job, so treat that part as an upper bound.','Seat savings use the average seat price; real prices may be tiered.']}}},
+ {id:'category',title:'Spend by category',blurb:'Where the money goes, and where tools overlap',run(cs){
+  const tot=cs.reduce((s,c)=>s+c.cost,0),by={};cs.forEach(c=>{(by[c.category]=by[c.category]||[]).push(c)});
+  const rows=Object.entries(by).map(([k,v])=>[k,v.map(c=>c.vendor).join(', '),usd(v.reduce((s,c)=>s+c.cost,0)),pct(v.reduce((s,c)=>s+c.cost,0)/tot)]).sort((a,b)=>parseFloat(b[3])-parseFloat(a[3]));
+  const ov=Object.entries(by).filter(([k,v])=>v.length>1&&OVERLAP.has(k));
+  return{fig:rows[0]?`${rows[0][3]} ${rows[0][0]}`:'—',find:rows[0]?`${rows[0][0]} takes ${rows[0][3]} of tracked spend.${ov.length?` ${ov.length} categor${ov.length>1?'ies have':'y has'} overlapping tools.`:''}`:'No spend tracked yet.',tables:[{h:['Category','Tools','Per year','Share'],rows,num:[2,3]}],bullets:ov.map(([k,v])=>`${k}: ${v.map(c=>c.vendor).join(' and ')} overlap (${usd(v.reduce((s,c)=>s+c.cost,0))} together).`)}}},
+ {id:'increases',title:'Price increase exposure',blurb:'What yearly increases add over three years',run(cs){
+  const rows=cs.filter(c=>c.esc>0).sort((a,b)=>add3(b)-add3(a)).map(c=>[c.vendor,c.esc+'%',usd(c.cost*c.esc/100),usd(add3(c)),usd(add3(c)-add3(c,.03))]);
+  const t3=cs.reduce((s,c)=>s+add3(c),0),sv=cs.reduce((s,c)=>s+add3(c)-add3(c,.03),0);
+  return{fig:usdK(t3)+' / 3 yr',find:`Yearly increases add about ${usd(t3)} over three years. Capping every increase at 3% would save about ${usd(sv)} of that.`,tables:[{h:['Vendor','Increase','Added next year','Added over 3 yrs','Saved by 3% cap'],rows,num:[1,2,3,4]}],bullets:['Assumes each contract renews on its current terms each year.']}}},
+ {id:'usage',title:'Seats and tiers',blurb:'Paying for seats or records you don\'t use',run(cs){
+  const st=cs.filter(c=>c.seats>0&&c.active!=null),tr=cs.filter(c=>c.count>0&&c.tier>0);
+  const waste=st.reduce((s,c)=>s+Math.max(0,c.cost*(c.seats-c.active)/c.seats),0);
+  return{fig:usdK(waste),find:st.length?`About ${usd(waste)} a year goes to unused seats.${tr.filter(c=>c.count/c.tier>=.9).length?(n=>` ${n} contract${n>1?'s sit':' sits'} near or past a pricing tier.`)(tr.filter(c=>c.count/c.tier>=.9).length):''}`:'Add seat counts to your contracts to see unused seats.',tables:[{cap:'Seats',h:['Vendor','Paid','Used','In use','Unused cost'],rows:st.map(c=>[c.vendor,String(c.seats),String(c.active),pct(c.active/c.seats),usd(c.cost*(c.seats-c.active)/c.seats)]),num:[1,2,3,4]},{cap:'Pricing tiers',h:['Vendor','Records now','Tier limit','Of tier'],rows:tr.map(c=>[c.vendor,c.count.toLocaleString(),c.tier.toLocaleString(),pct(c.count/c.tier)]),num:[1,2,3]}],bullets:['Clean inactive, deceased and duplicate records before a vendor\'s count date.']}}},
+ {id:'concentration',title:'Vendor concentration',blurb:'How much depends on your biggest vendors',run(cs){
+  const tot=cs.reduce((s,c)=>s+c.cost,0),by={};cs.forEach(c=>by[c.vendor]=(by[c.vendor]||0)+c.cost);
+  let cum=0;const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([v,x])=>{cum+=x;return[v,usd(x),pct(x/tot),pct(cum/tot)]});
+  const top3=Object.values(by).sort((a,b)=>b-a).slice(0,3).reduce((s,x)=>s+x,0)/tot;
+  return{fig:`Top 3: ${pct(top3)}`,find:rows[0]?`${rows[0][0]} alone is ${rows[0][2]} of spend; your top three vendors are ${pct(top3)}.`:'No spend tracked yet.',tables:[{h:['Vendor','Per year','Share','Running total'],rows,num:[1,2,3]}],bullets:rows[0]?[`Your largest vendor deserves the earliest review and a documented alternative: it is where a few points of discount matter most.`]:[]}}},
+ {id:'forecast',title:'Next-year budget',blurb:'What your stack will cost next fiscal year',run(cs){
+  const f0=nextFY(),f1=add(new Date(f0.getFullYear()+1,f0.getMonth(),1),-1);
+  const rows=cs.map(c=>{const r=parse(c.renewal);const up=r&&r<=f1&&c.esc>0;const n=up?c.cost*(1+c.esc/100):c.cost;return{c,n}});
+  const now=cs.reduce((s,c)=>s+c.cost,0),nx=rows.reduce((s,x)=>s+x.n,0);
+  return{fig:`${nx>=now?'+':''}${pct((nx-now)/(now||1))}`,find:`Fiscal year starting ${fmt(f0,true)}: about ${usd(nx)}, up ${usd(nx-now)} from today's ${usd(now)} if every contract renews as written.`,tables:[{h:['Vendor','Today','Next fiscal year','Change'],rows:rows.sort((a,b)=>(b.n-b.c.cost)-(a.n-a.c.cost)).map(x=>[x.c.vendor,usd(x.c.cost),usd(x.n),usd(x.n-x.c.cost)]),num:[1,2,3]}],bullets:['Put this number in the budget request, then use the levers to come in under it.']}}},
+ {id:'priority',title:'Negotiation priorities',blurb:'Which contracts to work first, and how',run(cs){
+  const w={now:3,soon:2,later:1};
+  const rk=cs.map(c=>{const k=keyDates(c),s=status(c),L=levers(c);return{c,k,L,sc:(estOf(c)+.05*c.cost)*w[s.k]}}).filter(x=>x.k.r&&x.k.r>=today()).sort((a,b)=>b.sc-a.sc);
+  return{fig:rk[0]?rk[0].c.vendor:'—',find:rk[0]?`Start with ${rk[0].c.vendor}: ${status(rk[0].c).t.toLowerCase()}, ${usd(rk[0].c.cost)} a year, ${usd(estOf(rk[0].c))} in estimated savings.`:'No upcoming renewals.',tables:[{h:['#','Vendor','Act by','Est. savings','First move'],rows:rk.map((x,i)=>[String(i+1),x.c.vendor,x.k.act<today()?'Overdue':fmtY(x.k.act),usd(estOf(x.c)),x.L[0]?x.L[0].t:'Review terms']),num:[0,3]}],bullets:['Ranked by estimated savings plus 5% of contract value, weighted by how soon you must act.']}}},
+ {id:'board',title:'Board summary',blurb:'One page for the CFO or finance committee',run(cs){
+  const t=today(),tot=cs.reduce((s,c)=>s+c.cost,0),sv=cs.reduce((s,c)=>s+estOf(c),0),miss=cs.filter(c=>status(c).t==='Notice passed'),t3=cs.reduce((s,c)=>s+add3(c),0);
+  const up=cs.filter(c=>{const r=parse(c.renewal);return r&&r>=t&&days(t,r)<=180});
+  const pr=REPORTS.find(r=>r.id==='priority').run(cs).tables[0].rows.slice(0,3);
+  return{fig:usdK(tot),find:`${S.org.name||'We'} track${S.org.name?'s':''} ${usd(tot)} a year across ${cs.length} software contracts, with about ${usd(sv)} a year in identified savings.`,tables:[{h:['Measure','Value'],rows:[['Annual software spend tracked',usd(tot)],['Contracts',String(cs.length)],['Renewing in the next 180 days',`${up.length} (${usd(up.reduce((s,c)=>s+c.cost,0))})`],['Notice windows missed',String(miss.length)],['Built-in increases over 3 years',usd(t3)],['Estimated savings identified',usd(sv)+' a year']],num:[1]}],bullets:pr.map(r=>`${r[1]}: ${r[4]}${r[2]==='Overdue'?' (overdue)':r[4].includes(r[2])?'':` (act by ${r[2]})`}.`)}}}
+];
+function repData(r){const cs=S.contracts.filter(c=>c.cost!=null);if(!cs.length)return{fig:'—',find:'Add contracts to see this report.',tables:[],bullets:[]};try{return r.run(cs)}catch(e){return{fig:'—',find:'This report couldn\'t be built from the current data.',tables:[],bullets:[]}}}
+function renderReports(){$('#reps').innerHTML=REPORTS.map((r,i)=>{const d=repData(r);return`<button class="rep" type="button" data-rep="${r.id}"><span class="n">Report ${i+1}</span><b>${esc(r.title)}</b><span class="s">${esc(r.blurb)}</span><span class="num">${esc(d.fig)}</span></button>`}).join('')}
+const AI={},aiKey=(r,d)=>r.id+'|'+repText(r,d);let curRep=null,aiCtl=null;
+function repText(r,d){return[`${r.title} — ${S.org.name||'Our organization'}`,d.find,...d.tables.filter(t=>t.rows.length).map(t=>(t.cap?t.cap+'\n':'')+[t.h.join(' | '),...t.rows.map(x=>x.join(' | '))].join('\n')),...d.bullets.map(b=>'- '+b)].join('\n\n')}
+function openReport(id){
+  const i=REPORTS.findIndex(r=>r.id===id);if(i<0)return;const r=REPORTS[i],d=repData(r);curRep=r;
+  if(aiCtl){aiCtl.abort();aiCtl=null}
+  $('#repN').textContent=`Report ${i+1} of ${REPORTS.length}${S.example?' · example data':''}`;$('#repT').textContent=r.title;$('#repFind').textContent=d.find;
+  $('#repBody').innerHTML=d.tables.filter(t=>t.rows.length).map(t=>`${t.cap?`<h3>${esc(t.cap)}</h3>`:''}<div class="scroll"><table><thead><tr>${t.h.map((h,j)=>`<th class="${t.num.includes(j)?'r':''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(x=>`<tr>${x.map((v,j)=>`<td class="${t.num.includes(j)?'r':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('')+(d.bullets.length?`<ul>${d.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:'');
+  $('#aiBox').hidden=!sample;const prev=AI[aiKey(r,d)];$('#aiText').textContent=prev?prev.join('\n\n'):'';$('#regenBtn').textContent=prev?'Regenerate':'Write Claude\'s read';$('#deeperBtn').hidden=!prev;
+  if(!$('#repDlg').open)$('#repDlg').showModal();$('#repDlg').querySelector('.db').scrollTop=0;
+}
+async function aiRead(deeper){
+  const r=curRep;if(!r||!sample)return;const d=repData(r),box=$('#aiText'),b1=$('#regenBtn'),b2=$('#deeperBtn');
+  const key=aiKey(r,d),prev=AI[key]||[],o=S.org;
+  const ctx=`Organization: ${o.name||'unnamed'}; type: ${TYPES[o.type]||'nonprofit'}; fiscal year starts ${MONTHS[(o.fy||7)-1]}; quote threshold ${o.quote?usd(o.quote):'none'}. Today is ${fmt(today(),true)}.`;
+  const base=`You are a procurement analyst helping a university advancement office or nonprofit manage its fundraising-software budget.\n${ctx}\n\nREPORT: ${r.title}\n${repText(r,d)}\n\nRules: use only the numbers above; do not invent prices, benchmarks, discounts or vendor facts. Plain text, no markdown headings, no bullet symbols other than "- ".`;
+  const prompt=deeper?`${base}\n\nWhat you already wrote:\n${prev.join('\n\n')}\n\nGo one level deeper. Add only what is new: second-order effects, risks or trade-offs (including impact on fundraising), the specific questions to put to each vendor named, and which missing data would sharpen this. Under 180 words. Start with "Going deeper:".`:`${base}\n\nWrite a fresh read in under 150 words: the finding in one sentence, why it matters, then 2–3 dated next actions.${prev.length?` Take a different angle from this earlier version:\n${prev[0]}`:''}`;
+  if(aiCtl)aiCtl.abort();aiCtl=new AbortController();const ctl=aiCtl;
+  b1.disabled=b2.disabled=true;const keep=deeper?prev.join('\n\n')+'\n\n':'';box.textContent=keep+'Writing…';
+  try{const res=await sample(prompt,{signal:ctl.signal,cache:false,onText:({text})=>{if(ctl===aiCtl)box.textContent=keep+text}});
+    if(ctl!==aiCtl)return;AI[key]=deeper?[...prev,res.text]:[res.text];box.textContent=AI[key].join('\n\n');
+  }catch(e){if(ctl!==aiCtl)return;box.textContent=keep+(e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'Couldn\'t write this from this view.')}
+  if(ctl===aiCtl){aiCtl=null;b1.disabled=b2.disabled=false;b1.textContent='Regenerate';b2.hidden=!AI[key]}
+}
+$('#regenBtn').onclick=()=>aiRead(false);$('#deeperBtn').onclick=()=>aiRead(true);
+$('#prevRep').onclick=()=>{const i=REPORTS.indexOf(curRep);openReport(REPORTS[(i-1+REPORTS.length)%REPORTS.length].id)};
+$('#nextRep').onclick=()=>{const i=REPORTS.indexOf(curRep);openReport(REPORTS[(i+1)%REPORTS.length].id)};
+$('#copyRep').onclick=async()=>{if(!curRep)return;const tx=repText(curRep,repData(curRep))+(()=>{const a=AI[aiKey(curRep,repData(curRep))];return a?'\n\nClaude\'s read\n'+a.join('\n\n'):''})();try{await navigator.clipboard.writeText(tx);toast('Report copied')}catch{toast('Couldn\'t copy from this view')}};
+$('#repDlg').addEventListener('close',()=>{if(aiCtl){aiCtl.abort();aiCtl=null;$('#regenBtn').disabled=$('#deeperBtn').disabled=false}});
+
 /* ---------- wiring ---------- */
 $('#addBtn').onclick=openAdd;$('#orgBtn').onclick=openOrg;
 $('#proBtn').onclick=()=>openLead('pro');$('#deskBtn').onclick=()=>openLead('desk',S.contracts[0]&&S.contracts[0].id);
-$('#freshBtn').onclick=()=>{S={org:{name:'',type:'np',size:'m',fy:7,quote:25000},contracts:[],requests:[],share:false,example:false};save();render();openOrg()};
-document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){openDetail(o.dataset.open);return}if(e.target.closest('[data-add]'))openAdd();const cl=e.target.closest('[data-close]');if(cl)cl.closest('dialog').close()});
+$('#exampleBtn').onclick=()=>showExample(false);$('#anotherBtn').onclick=()=>showExample(true);$('#backBtn').onclick=backToMine;
+$('#freshBtn').onclick=()=>{mine=null;S={org:{name:'',type:'np',size:'m',fy:7,quote:25000},contracts:[],requests:[],share:false,example:false};save();render();openOrg()};
+document.addEventListener('click',e=>{const rp=e.target.closest('[data-rep]');if(rp){openReport(rp.dataset.rep);return}const o=e.target.closest('[data-open]');if(o){openDetail(o.dataset.open);return}if(e.target.closest('[data-add]'))openAdd();const cl=e.target.closest('[data-close]');if(cl)cl.closest('dialog').close()});
 svg.addEventListener('keydown',e=>{const o=e.target.closest('[data-open]');if(o&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDetail(o.dataset.open)}});
 $('#copyCsv').onclick=async()=>{const h=['Vendor','Product','Category','Cost per year','Renewal','Auto-renew','Notice days','Notice by','Yearly increase %','Status','Est. savings'];const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};const rows=S.contracts.map(c=>{const k=keyDates(c);return[c.vendor,c.product,c.category,c.cost,c.renewal,c.auto?'yes':'no',c.notice,k.nd?iso(k.nd):'',c.esc,status(c).t,Math.round(estOf(c))].map(q).join(',')});try{await navigator.clipboard.writeText([h.join(','),...rows].join('\n'));toast('Copied as CSV')}catch{toast('Couldn\'t copy from this view')}};
 
