@@ -74,4 +74,4 @@ Combine the uploaded contract, the vendor profile, the organization profile and 
 
 ## Where this lives in the app
 
-`app/index.html` implements the first version: `VENDORS` (14 starter profiles), `levers()` (the recommendation rules), `plan()` (the countdown) and `quarterEnds()` (vendor sales calendar).
+`app/index.html` implements the first version: `VENDORS` (14 starter profiles), `levers()` (the recommendation rules), `plan()` (the countdown) and `quarterEnds()` (vendor sales calendar). `ALTS` lists 47 alternative vendors with rough cost ranges by organization size, used by the Alternatives section and the "alternatives typically cost less" lever.

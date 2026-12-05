@@ -39,6 +39,21 @@ Live version: <https://claude.ai/artifact/FkQrmxevztZdBJSWErXKxP> · Source: [`.
 
 ![Reports](screenshots/app-reports.png)
 
+## Alternatives and rough costs
+
+The **Alternatives** section, below Reports, lists other vendors for any contract or category:
+
+- **Pick a contract** (or browse a category) and an operating budget size. It defaults to the organization's size.
+- **Each row** shows who the vendor suits, how it prices, whether it **publishes pricing** or is **quote-based**, a rough yearly cost range for that size, the difference from what you pay (by the range's midpoint; within 10% reads "About the same"), and how hard switching is (Low, Medium or High).
+- **The bars share one scale**, with a red line at what you pay, so cheaper and pricier options are visible at a glance. Your current contract sits on top with the typical range for its own vendor.
+- Vendors usually sold to other sizes or types (for example, college-only tools at a nonprofit) are hidden unless you tick **Include vendors usually sold to other sizes or types**. Tools you already use in that category are marked **You also use this**.
+- **Ask Claude for a shortlist** picks 2 or 3 alternatives worth a quote, says whether staying and negotiating is likely better, and lists questions to ask. Claude only gets the catalog ranges, so it can't invent prices. **Regenerate** gives a fresh angle.
+- Each contract's detail has a **See alternatives** button. When at least two alternatives' midpoints are 25% or more below what you pay, the contract also gets an **"N alternatives typically cost less"** lever.
+
+The catalog (`ALTS` in `app/index.html`) has 47 vendors across all 7 categories. **The ranges are rough planning estimates, not checked quotes**, and the page says so. Real prices depend on records, users, modules and transaction volume. Before relying on them, check vendors that publish pricing against their websites, and replace the rest with real quotes or, later, anonymized peer data.
+
+![Alternatives](screenshots/app-alternatives.png)
+
 ## How it leads to paid tiers
 
 - **"Have experts negotiate this"** sends the contract details and the user's email to the owner (`leads/<user>` in the artifact database). It's the lead for the Negotiation Desk.
@@ -52,9 +67,10 @@ Only the artifact owner and editors can read `leads` and `pool`.
 - **Saving** needs sign-in and at least Contributor access on the shared artifact; otherwise the stack is kept only in the browser.
 - **Vendor profiles:** 14 starter profiles, marked "check before relying on it". Only Salesforce (Jan 31) and Blackbaud (Dec) have fiscal years.
 - **Savings estimates** only where the math is sound: unused seats, increases above 3%, the cheaper of two overlapping tools (which assumes the other can do the job, so totals may be high).
+- **Alternative cost ranges** are estimates in the page, not sourced data. Fee-based tools (online giving, events) vary most with volume.
 - **Scanned PDFs** yield no text; the user is asked to paste instead.
 - Opened from this repo outside Claude, contract reading, email drafting and account saving are off (they use the Claude artifact runtime).
 
 ## Screenshots
 
-- [Laptop](screenshots/app-laptop.png) · [Reports](screenshots/app-reports.png) · [Board summary report](screenshots/app-report-board.png) · [Another example](screenshots/app-another-example.png) · [Laptop, dark](screenshots/app-laptop-dark.png) · [Phone](screenshots/app-phone.png) · [Contract detail](screenshots/app-contract-detail.png)
+- [Laptop](screenshots/app-laptop.png) · [Reports](screenshots/app-reports.png) · [Board summary report](screenshots/app-report-board.png) · [Another example](screenshots/app-another-example.png) · [Laptop, dark](screenshots/app-laptop-dark.png) · [Phone](screenshots/app-phone.png) · [Contract detail](screenshots/app-contract-detail.png) · [Alternatives](screenshots/app-alternatives.png) · [Alternatives, phone](screenshots/app-alternatives-phone.png)

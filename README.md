@@ -8,7 +8,7 @@ GottaBudge helps universities, hospital foundations and nonprofits manage, cut a
 
 The plan is a **self-serve free tool that leads to paid tiers**:
 
-1. **Free: Renewal Radar.** Upload contracts. Get every renewal and notice deadline on a timeline, specific levers for each contract, and 10 reports Claude can rewrite or expand.
+1. **Free: Renewal Radar.** Upload contracts. Get every renewal and notice deadline on a timeline, specific levers for each contract, 10 reports Claude can rewrite or expand, and the alternatives to each vendor with rough yearly costs.
 2. **Pro: Budget Desk.** Peer price benchmarks, negotiation playbooks for each vendor, a "Cut 15%" planner and board reports.
 3. **Negotiation Desk.** Experts run the renewal for you, for 20% of first-year savings. No savings, no fee.
 4. **Enterprise.** Multi-unit accounts (central office, athletics, colleges, foundations) with procurement-compliance workflows.
@@ -53,6 +53,7 @@ All levers are rules in `app/index.html` (`levers()` and `plan()`). They combine
 - **A starter vendor profile:** how the vendor prices, its fiscal year, and what it usually negotiates on (`VENDORS`).
 - **The organization:** type, fiscal-year start, quote threshold.
 - **The rest of the stack:** tools that overlap in one category.
+- **The alternatives catalog:** other vendors in the same category with rough yearly cost ranges by organization size (`ALTS`). These ranges are estimates, not quotes.
 
 Savings estimates are only calculated where the math is sound: unused seats, increases above 3%, and the cheaper of two overlapping tools. Vendor profiles are starter data. Check them before relying on them.
 

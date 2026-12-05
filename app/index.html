@@ -132,8 +132,29 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
 .rb table{margin-bottom:16px}
 .ai-text{white-space:pre-wrap;margin:8px 0;font-size:15px}
 .foot{padding:18px max(5vw,16px) 40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.alt-ctl{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:12px 16px;max-width:1400px;align-items:end;margin-bottom:6px}
+.alt-ctl label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}
+.alt-ctl .tog{grid-column:1/-1;flex-direction:row;font-weight:400;margin:0}
+.alts{max-width:1400px;min-width:760px;border-top:1px solid var(--ink)}
+.alt{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.3fr) minmax(0,2fr) minmax(0,.8fr) minmax(0,.6fr);gap:6px 18px;padding:12px 8px;border-bottom:1px solid var(--line);align-items:center}
+.alt.head{font-size:13px;color:var(--muted);font-weight:600;padding:8px}
+.alt.cur{background:var(--panel)}
+.alt b{display:block}
+.alt b.less{display:inline}
+.pill{display:inline-block;font-size:12px;border:1px solid var(--soft);border-radius:999px;padding:1px 8px;margin:4px 4px 0 0}
+.pill.pub{background:var(--field);border-color:var(--field);color:var(--fink);font-weight:600}
+.alt-ctl .tog input{min-height:0;margin-top:1px}
+.alt-ctl .tog{align-items:center}
+.rng{position:relative;height:14px;background:var(--panel);border-radius:3px;margin:4px 0}
+.alt.cur .rng{background:var(--bg)}
+.rng i{position:absolute;top:2px;bottom:2px;background:var(--ink);border-radius:2px}
+.rng u,.key u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--red);border-radius:2px}
+.key{font-weight:400;margin-left:8px;position:relative;padding-left:10px}
+.key u{top:1px;bottom:1px;left:0;margin:0}
+.rng-t{font-size:13px;color:var(--muted)}
 [hidden]{display:none!important}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.figs{padding:22px max(5vw,16px)}.figs .row{grid-template-columns:repeat(3,minmax(0,1fr))}.radar{padding:20px max(5vw,16px)}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.alt-ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.alt-ctl label:first-child{grid-column:1/-1}.alts{min-width:0}.alt{grid-template-columns:minmax(0,1fr) auto;padding:12px 0}.alt.cur{padding:12px 8px}.alt>div:nth-child(2),.alt>div:nth-child(3){grid-column:1/-1}.alt.head{display:none}.alt>[data-l]::before{content:attr(data-l)': ';color:var(--muted);font-size:13px}.alt.cur>div:nth-child(n+4){display:none}}
 @media(max-width:600px){.figs .row{grid-template-columns:repeat(2,minmax(0,1fr))}.form{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);font-size:13px;text-align:left}.stack td:first-child{text-align:left}.stack td:first-child::before{display:none}.dh{padding:16px}.db{padding:14px 16px 18px}}
 .mk{transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){.lane .mk{transition:transform .2s}.lane:hover .mk{transform:scale(1.2)}}
@@ -174,6 +195,20 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
 <section class="band" style="padding-top:0">
   <div class="sec-h"><h2>Reports</h2><p class="note">Built from the contracts above. Open one, then regenerate it for a fresh read from Claude, or go deeper for more.</p></div>
   <div class="reps" id="reps"></div>
+</section>
+<section class="band" style="padding-top:0" id="alternatives">
+  <div class="sec-h"><h2>Alternatives</h2><p class="note">Other vendors for each contract, with rough yearly costs for an organization your size. Planning estimates, not quotes.</p></div>
+  <div class="alt-ctl">
+    <label>Alternatives to<select id="altFor"></select></label>
+    <label>Operating budget<select id="altSize"><option value="s">Under $5M</option><option value="m">$5M to $25M</option><option value="l">$25M to $100M</option><option value="xl">Over $100M</option></select></label>
+    <label>Sort<select id="altSort"><option value="cost">Lowest cost first</option><option value="effort">Easiest switch first</option><option value="name">Name</option></select></label>
+    <label class="tog"><input type="checkbox" id="altAll"><span>Include vendors usually sold to other sizes or types</span></label>
+  </div>
+  <p class="find" id="altSum" aria-live="polite"></p>
+  <div class="scroll"><div class="alts" id="alts"></div></div>
+  <div class="row-acts"><button class="btn" id="altAsk" type="button" hidden>Ask Claude for a shortlist</button></div>
+  <div id="altAiBox" class="vp" hidden><b>Claude's shortlist</b><div class="ai-text" id="altAi" aria-live="polite"></div><span class="src">Built only from the rough ranges above. Get real quotes before deciding.</span></div>
+  <p class="note">Ranges are GottaBudge's rough estimates of typical yearly cost, for planning only. They are not checked quotes: real prices depend on records, users, modules and transaction volume. Vendors marked "Publishes pricing" list prices on their websites, so check there first.</p>
 </section>
 <section class="band" style="padding-top:0">
   <div class="cards">
@@ -323,6 +358,71 @@ const VENDORS=[
 const vendorOf=c=>{const s=((c.vendor||'')+' '+(c.product||'')).toLowerCase();return VENDORS.find(v=>v.k.some(k=>s.includes(k)))||null};
 const quarterEnds=(fye,from,to)=>{const out=[];for(let y=from.getFullYear()-1;y<=to.getFullYear()+1;y++)for(let q=0;q<4;q++){const m=((fye-1-q*3)%12+12)%12;const d=new Date(y,m+1,0);if(d>=from&&d<=to)out.push({d,fy:q===0})}return out.sort((a,b)=>a.d-b.d)};
 
+/* Alternatives catalog: other vendors in each category with GottaBudge's rough yearly cost ranges, in $K, for operating budgets
+   s (<$5M), m ($5M-25M), l ($25M-100M), xl (>$100M). null = not usually sold at that size. Planning estimates, not quotes.
+   [name, category, who it suits, how it prices, publishes pricing, s, m, l, xl, switching effort, types (edu|he|null), match keys, sub-type] */
+const SIZE_L={s:'Under $5M',m:'$5M to $25M',l:'$25M to $100M',xl:'Over $100M'};
+const ALTS=[
+ ['Blackbaud CRM','CRM','Very large universities and health systems','Quote-based, by records, users and modules',0,null,null,[100,250],[200,600],'High',null,['blackbaud crm']],
+ ['Blackbaud Raiser\'s Edge NXT','CRM','Mid to large nonprofits, schools and universities','Quote-based, by records and users',0,[6,15],[15,40],[40,100],[80,200],'High',null,['raiser','re nxt']],
+ ['Salesforce Nonprofit / Education Cloud','CRM','Teams with an admin or implementation partner; highly customizable','Per user per month; 10 donated licenses for eligible nonprofits',1,[0,10],[10,40],[40,120],[100,300],'High',null,['salesforce','nonprofit cloud','education cloud','npsp']],
+ ['Ellucian CRM Advance','CRM','Colleges already running Ellucian','Quote-based',0,null,[20,50],[40,120],[100,250],'High','he',['ellucian']],
+ ['Microsoft Dynamics 365','CRM','Organizations standardized on Microsoft','Per user per month, with nonprofit discounts',1,[3,12],[10,35],[30,100],[80,250],'High',null,['dynamics']],
+ ['Virtuous','CRM','Mid-size nonprofits focused on donor relationships','Subscription by records and features',0,[10,25],[20,45],[40,90],null,'High',null,['virtuous']],
+ ['Bonterra (EveryAction)','CRM','Advocacy and multi-channel nonprofits','Quote-based, by records and modules',0,[6,15],[12,40],[35,90],[80,180],'High',null,['bonterra','everyaction']],
+ ['Bloomerang','CRM','Small to mid-size nonprofits that want something simple','By donor records',1,[1.5,6],[4,12],[10,20],null,'Medium',null,['bloomerang']],
+ ['Neon CRM','CRM','Small to mid-size nonprofits','By records and modules',1,[1.5,6],[4,12],[10,24],null,'Medium',null,['neon']],
+ ['DonorPerfect','CRM','Small to mid-size nonprofits','By records and users',1,[1.5,5],[4,10],[8,20],null,'Medium',null,['donorperfect']],
+ ['Little Green Light','CRM','Small nonprofits and schools','By records',1,[0.5,2],[1,4],null,null,'Medium',null,['little green light']],
+ ['Classy (GoFundMe Pro)','Online giving','Mid to large nonprofits running campaigns','Subscription plus transaction fees',0,[3,12],[8,25],[15,50],[30,90],'Medium',null,['classy','gofundme pro']],
+ ['GiveCampus','Online giving','Schools, colleges and universities','Quote-based',0,[3,10],[8,25],[20,60],[40,120],'Medium','edu',['givecampus']],
+ ['Community Funded','Online giving','Universities running crowdfunding and giving days','Quote-based',0,null,[10,25],[15,45],[30,80],'Medium','he',['community funded']],
+ ['Fundraise Up','Online giving','Organizations focused on online gift conversion','Platform fee on donations (cost grows with volume)',1,[2,10],[8,30],[20,80],[50,200],'Low',null,['fundraise up']],
+ ['Funraise','Online giving','Small to mid-size nonprofits','Subscription tiers',1,[0,4],[3,10],[8,20],null,'Low',null,['funraise']],
+ ['Donorbox','Online giving','Small nonprofits that need simple forms','Platform fee on donations, optional subscription',1,[0,3],[2,8],[5,20],null,'Low',null,['donorbox']],
+ ['Givebutter','Online giving','Small to mid-size nonprofits','Free platform; donors can add a tip; processing fees apply',1,[0,1],[0,3],[0,6],null,'Low',null,['givebutter']],
+ ['Mailchimp','Marketing & email','Smaller lists and simple campaigns','By contacts',1,[0.3,2],[1,5],[3,10],[6,20],'Low',null,['mailchimp']],
+ ['Constant Contact','Marketing & email','Small nonprofits; nonprofit discount','By contacts',1,[0.3,2],[1,4],[3,8],null,'Low',null,['constant contact']],
+ ['HubSpot Marketing Hub','Marketing & email','Teams that want marketing automation; nonprofit discount','By marketing contacts and tier',1,[1,6],[5,20],[15,50],[40,120],'Medium',null,['hubspot']],
+ ['Salesforce Account Engagement (Pardot)','Marketing & email','Salesforce users who need automation','Tiers, with nonprofit discount',1,null,[10,30],[25,60],[50,150],'Medium',null,['pardot','account engagement','marketing cloud']],
+ ['Emma','Marketing & email','Universities and teams with many departments','Quote-based',0,[2,6],[4,12],[10,30],[25,60],'Low',null,['emma']],
+ ['Anthology Encompass','Marketing & email','Schools and colleges running alumni communications','Quote-based',0,null,[10,30],[25,60],[50,120],'Medium','edu',['encompass','anthology']],
+ ['ThankView','Engagement & video','Schools and nonprofits sending video thank-yous at scale','Tiers by senders; quote-based',0,[3,8],[6,15],[12,30],[25,60],'Low',null,['thankview']],
+ ['Gratavid','Engagement & video','Small to mid-size teams','Tiers by users',0,[1.5,5],[3,8],[6,15],[12,30],'Low',null,['gratavid']],
+ ['Bonjoro','Engagement & video','Small teams that want simple personal video','Per user',1,[0.3,1.5],[0.6,3],[1.5,6],[3,10],'Low',null,['bonjoro']],
+ ['Hustle','Engagement & video','Peer-to-peer texting for campaigns and giving days','Quote-based',0,[3,10],[6,20],[15,40],[30,80],'Low',null,['hustle']],
+ ['Gravyty Raise','Engagement & video','Front-line fundraisers; AI-drafted outreach','Quote-based, by users',0,null,[10,25],[20,50],[40,100],'Medium',null,['gravyty raise']],
+ ['iWave','Research & analytics','Prospect research teams','By users and screening volume',0,[4,10],[8,20],[15,35],[30,60],'Low',null,['iwave']],
+ ['DonorSearch','Research & analytics','Prospect research focused on giving history','By users and screening volume',0,[4,10],[8,18],[12,30],[25,55],'Low',null,['donorsearch']],
+ ['WealthEngine (Altrata)','Research & analytics','Wealth and asset data','By records screened and users',0,[5,12],[10,25],[20,45],[40,80],'Low',null,['wealthengine','altrata']],
+ ['Windfall','Research & analytics','Household wealth data at scale','By records',0,null,[10,25],[20,50],[40,90],'Low',null,['windfall']],
+ ['Dataro','Research & analytics','Predictive scores for appeals and donor retention','By records and models',0,[3,8],[6,15],[12,30],[25,50],'Low',null,['dataro']],
+ ['EverTrue','Research & analytics','University advancement teams; engagement data and portfolios','Quote-based',0,null,[15,40],[30,80],[60,150],'Medium','edu',['evertrue']],
+ ['Cvent','Events & community','Large event programs and conferences','Quote-based, by modules and registrations',0,[8,20],[12,35],[25,70],[50,150],'Medium',null,['cvent']],
+ ['OneCause','Events & community','Galas and auctions','Per event or subscription, plus fees',0,[3,10],[6,18],[12,30],[20,50],'Low',null,['onecause']],
+ ['GiveSmart','Events & community','Galas, auctions and peer-to-peer','Per event or subscription, plus fees',0,[3,10],[6,18],[12,30],[20,50],'Low',null,['givesmart']],
+ ['Eventbrite','Events & community','Simple ticketed events','Per-ticket fees',1,[0,2],[1,5],[2,10],[5,20],'Low',null,['eventbrite']],
+ ['Hivebrite','Events & community','Alumni and member communities','Quote-based',0,null,[15,35],[25,60],[50,120],'Medium',null,['hivebrite']],
+ ['Graduway','Events & community','Alumni mentoring and community','Quote-based',0,null,[10,25],[20,50],[40,90],'Medium','edu',['graduway']],
+ ['PeopleGrove','Events & community','Student and alumni mentoring','Quote-based',0,null,[15,35],[25,60],[50,120],'Medium','edu',['peoplegrove']],
+ ['Double the Donation','Other','Matching-gift lookups and automation','Tiers',1,[1,3],[2,6],[4,10],[8,20],'Low',null,['double the donation'],'matching gifts'],
+ ['Crescendo','Other','Planned-giving marketing','Quote-based',0,[2,6],[4,10],[6,15],[10,25],'Low',null,['crescendo'],'planned giving'],
+ ['FreeWill','Other','Planned-giving tools; free for nonprofits','Free for nonprofits',1,[0,0],[0,0],[0,0],[0,0],'Low',null,['freewill'],'planned giving'],
+ ['Galaxy Digital','Other','Volunteer management','Tiers; quote-based',0,[1.5,5],[3,8],[6,15],[10,25],'Low',null,['galaxy digital'],'volunteers'],
+ ['VolunteerHub','Other','Volunteer scheduling','Tiers',1,[1,3],[2,5],[3,8],[5,12],'Low',null,['volunteerhub'],'volunteers']
+].map(a=>({name:a[0],cat:a[1],fit:a[2],basis:a[3],pub:!!a[4],r:{s:a[5],m:a[6],l:a[7],xl:a[8]},eff:a[9],types:a[10]==='edu'?['pubu','privu','k12']:a[10]==='he'?['pubu','privu']:null,k:a[11],sub:a[12]||''}));
+const altOf=c=>{const s=((c.vendor||'')+' '+(c.product||'')).toLowerCase(),m=a=>a.k.some(k=>s.includes(k));return ALTS.find(a=>a.cat===c.category&&m(a))||null};
+const mid=r=>r?(r[0]+r[1])/2*1000:Infinity;
+const kf=v=>v>=1000?'$'+(v/1000)+'M':'$'+(v%1?v.toFixed(1):v)+'K';
+const fmtR=r=>!r?'Not typical at this size':r[1]===0?'Free':kf(r[0])+'–'+kf(r[1]);
+const budgetTxt=z=>z==='s'||z==='xl'?SIZE_L[z].replace(/^\w/,m=>m.toLowerCase()):'of '+SIZE_L[z];
+const prodName=c=>{const v=c.vendor||'',p=c.product||'';return !p?v:p.toLowerCase().startsWith(v.toLowerCase())?p:v+' '+p};
+const andList=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function altsFor(cat,cur,size,type,all){
+  const own=new Set(S.contracts.filter(x=>x.category===cat).map(altOf).filter(Boolean));
+  return ALTS.filter(a=>a.cat===cat&&a!==cur&&(!cur||!cur.sub||a.sub===cur.sub)).map(a=>{const r=a.r[size]||null;return{a,r,fits:!!r&&(!a.types||a.types.includes(type)),own:own.has(a)}}).filter(x=>all||x.fits);
+}
+
 const EX_ORG={name:'Lakeside University Advancement',type:'privu',size:'l',fy:7,quote:25000};
 const ex=()=>{const t=today(),r=n=>iso(add(t,n));return[
  {id:uid(),vendor:'Blackbaud',product:'Raiser\'s Edge NXT',category:'CRM',cost:68000,renewal:r(118),term:12,auto:true,notice:90,esc:7,basis:'records',seats:25,active:19,count:243000,tier:250000,notes:''},
@@ -367,6 +467,7 @@ function levers(c){
   if(OVERLAP.has(c.category)){const o2=S.contracts.filter(x=>x.id!==c.id&&x.category===c.category);if(o2.length){const big=Math.max(...o2.map(x=>x.cost||0));const cheaper=c.cost<=big;L.push({t:`Overlaps with ${o2.map(x=>x.vendor).join(', ')}`,p:cheaper?`Both tools cover ${c.category.toLowerCase()}. Retiring this one would save up to ${usd(c.cost)} a year, if the other can do the job.`:`Both tools cover ${c.category.toLowerCase()}. Even if you keep both, a credible plan to consolidate is leverage with each vendor.`,est:cheaper?c.cost:0,src:'Your stack',w:2,dup:true});}}
   if(v&&v.fye){const end=nd||r;const qs=quarterEnds(v.fye,t,end);if(qs.length){const q=qs[qs.length-1];L.push({t:`Ask before ${v.name}'s ${q.fy?'fiscal year':'quarter'} ends ${fmtY(q.d)}`,p:'Sales teams often have more room on price near the end of a quarter, and most near year-end.',src:'Vendor profile',w:2});}}
   if((c.term||12)<=12&&c.cost>=10000)L.push({t:'Trade a longer term for price protection',p:'Offer a two or three year term only in return for a price cap, and keep the right to leave if funding is cut.',src:'Playbook',w:1});
+  {const cur=altOf(c);if(c.cost>0&&(c.category!=='Other'||cur)){const ch=altsFor(c.category,cur,o.size||'m',o.type,false).filter(x=>!x.own&&mid(x.r)<=c.cost*.75).sort((x,y)=>mid(x.r)-mid(y.r));if(ch.length>=2)L.push({t:`${ch.length} alternatives typically cost less`,p:`Rough estimates for an organization your size put ${andList(ch.slice(0,3).map(x=>x.a.name))}${ch.length>3?' and others':''} well below what you pay. Check they cover what you use, and get a quote from one before you renew. Even if you stay, a credible alternative is leverage.`,src:'Alternatives catalog (rough estimates)',w:1,alts:true});}}
   if(o.quote&&c.cost>o.quote)L.push({t:'Your policy calls for quotes',p:`At ${usd(c.cost)} a year this is above your ${usd(o.quote)} quote threshold. Competing quotes also give you leverage.`,src:'Your policy',w:1});
   if(o.type==='pubu'&&c.cost>=10000)L.push({t:'Check cooperative contracts',p:'See whether this vendor is on an E&I, OMNIA or NET+ contract you can use instead of a full RFP, and keep a non-appropriation clause.',src:'Your policy',w:1});
   if(v)v.levers.forEach(x=>L.push({t:x,p:'',src:`Vendor profile: ${v.name}`,w:0}));
@@ -408,6 +509,7 @@ function render(){
   $('#shareNote').textContent=S.share?(mode==='db'?`Pooled anonymously: ${cs.length} contract${cs.length===1?'':'s'}.`:'Pooling starts once you\'re signed in and using your own stack.'):'';
   $('#saveNote').textContent=S.example?(S.demo?'Viewing an example. Your own stack is unchanged.':'Example data, not saved.'):mode==='db'?'Saved to your Claude account.':mode==='local'?'Saved in this browser only.':'Example data, not saved.';
   renderReports();
+  renderAlts();
   draw();
 }
 const svg=$('#svg'),fig=$('#fig');
@@ -452,8 +554,9 @@ function openDetail(id){
   <div class="vp"><b>What peers pay:</b> locked. Opens when 5 organizations like yours share terms for ${esc(c.category.toLowerCase())}.</div>
   ${c.notes?`<p class="note">Notes: ${esc(c.notes)}</p>`:''}
   <div id="draftBox" hidden><h3>Draft email to your account rep</h3><textarea id="draftT" style="min-height:220px"></textarea><div class="row-acts"><button class="btn ghost" id="copyDraft" type="button">Copy email</button></div></div>
-  <div class="row-acts"><button class="btn" id="draftBtn" type="button" ${sample?'':'hidden'}>Draft the renewal email</button><button class="btn ghost" id="negBtn" type="button">Have experts negotiate this</button><button class="btn ghost" id="editBtn" type="button">Edit</button><button class="btn ghost" id="delBtn" type="button">Delete</button></div>`;
+  <div class="row-acts"><button class="btn" id="draftBtn" type="button" ${sample?'':'hidden'}>Draft the renewal email</button><button class="btn ghost" id="altBtn" type="button">See alternatives</button><button class="btn ghost" id="negBtn" type="button">Have experts negotiate this</button><button class="btn ghost" id="editBtn" type="button">Edit</button><button class="btn ghost" id="delBtn" type="button">Delete</button></div>`;
   $('#draftBtn').onclick=()=>draft(c,L);
+  $('#altBtn').onclick=()=>{$('#detDlg').close();showAlts(c.id)};
   $('#negBtn').onclick=()=>{$('#detDlg').close();openLead('desk',c.id)};
   $('#editBtn').onclick=()=>{$('#detDlg').close();openForm(c)};
   $('#delBtn').onclick=()=>{$('#detDlg').close();del(c.id)};
@@ -730,6 +833,56 @@ $('#prevRep').onclick=()=>{const i=REPORTS.indexOf(curRep);openReport(REPORTS[(i
 $('#nextRep').onclick=()=>{const i=REPORTS.indexOf(curRep);openReport(REPORTS[(i+1)%REPORTS.length].id)};
 $('#copyRep').onclick=async()=>{if(!curRep)return;const tx=repText(curRep,repData(curRep))+(()=>{const a=AI[aiKey(curRep,repData(curRep))];return a?'\n\nClaude\'s read\n'+a.join('\n\n'):''})();try{await navigator.clipboard.writeText(tx);toast('Report copied')}catch{toast('Couldn\'t copy from this view')}};
 $('#repDlg').addEventListener('close',()=>{if(aiCtl){aiCtl.abort();aiCtl=null;$('#regenBtn').disabled=$('#deeperBtn').disabled=false}});
+
+/* ---------- alternatives ---------- */
+let altSel=null,altSize=null,altSizeOrg=null,altCtl=null;const ALTAI={};
+function altState(){
+  const cs=S.contracts,size=altSize||S.org.size||'m';
+  const c=altSel&&altSel.startsWith('c:')?cs.find(x=>x.id===altSel.slice(2)):null;
+  const cat=c?c.category:(altSel||'k:CRM').slice(2),cur=c?altOf(c):null,all=$('#altAll').checked,sort=$('#altSort').value;
+  const blocked=!!(c&&cat==='Other'&&!cur);
+  const EF={Low:0,Medium:1,High:2},m0=x=>mid(x.r);
+  const rows=blocked?[]:altsFor(cat,cur,size,S.org.type,all).sort(sort==='name'?(x,y)=>x.a.name.localeCompare(y.a.name):sort==='effort'?(x,y)=>EF[x.a.eff]-EF[y.a.eff]||m0(x)-m0(y):(x,y)=>m0(x)-m0(y)||x.a.name.localeCompare(y.a.name));
+  const base=c?(+c.cost||0):cs.filter(x=>x.category===cat).reduce((s,x)=>s+(+x.cost||0),0);
+  return{c,cat,cur,size,all,rows,base,blocked,key:[S.org.name,altSel,size,all].join('|')};
+}
+function renderAlts(){
+  const cs=S.contracts,sel=$('#altFor');
+  if(altSizeOrg!==S.org.size){altSize=null;altSizeOrg=S.org.size}
+  const opts=cs.map(c=>`<option value="c:${esc(c.id)}">${esc(c.vendor)}${c.product?' · '+esc(c.product):''} (${usd(c.cost)})</option>`).join('');
+  sel.innerHTML=(opts?`<optgroup label="Your contracts">${opts}</optgroup>`:'')+`<optgroup label="Browse a category">${CATS.map(k=>`<option value="k:${esc(k)}">${esc(k)}</option>`).join('')}</optgroup>`;
+  const vals=[...sel.options].map(o=>o.value);if(!vals.includes(altSel))altSel=vals[0];sel.value=altSel;
+  const st=altState(),{c,cat,cur,size,rows,base}=st;$('#altSize').value=size;
+  const ai=ALTAI[st.key];$('#altAiBox').hidden=!ai;if(ai&&!altCtl)$('#altAi').textContent=ai;
+  $('#altAsk').hidden=!sample||!rows.length;$('#altAsk').textContent=ai?'Regenerate the shortlist':'Ask Claude for a shortlist';
+  if(st.blocked){$('#altSum').textContent=`Alternatives in "Other" depend on what ${c.vendor} does. Browse the Other category to see matching-gift, planned-giving and volunteer tools.`;$('#alts').innerHTML='';return}
+  const curR=cur&&cur.r[size];
+  const max=Math.max(base,curR?curR[1]*1000:0,...rows.filter(x=>x.r).map(x=>x.r[1]*1000))*1.06||1,P=v=>Math.min(100,v/max*100).toFixed(2)+'%';
+  const bar=(r,mark)=>`<div class="rng" aria-hidden="true">${r?`<i style="left:${P(r[0]*1000)};width:max(3px,${P((r[1]-r[0])*1000)})"></i>`:''}${mark>0?`<u style="left:${P(mark)}"></u>`:''}</div>`;
+  const cheaper=rows.filter(x=>x.r&&base&&mid(x.r)<base*.9).length;
+  const what=c?`${prodName(c)} (${usd(c.cost)} a year)`:'';
+  $('#altSum').textContent=rows.length?`${c?`${rows.length} alternative${rows.length===1?'':'s'} to ${what}`:`${rows.length} vendor${rows.length===1?'':'s'} in ${cat}`} for an organization with an operating budget ${budgetTxt(size)}.${base?` ${cheaper||'None'} typically cost${cheaper===1?'s':''} less${c?'':` than your ${usd(base)} a year in this category`}.`:''}`:`No alternatives in the catalog for this size. Tick "Include vendors usually sold to other sizes or types" to see them all.`;
+  const head=`<div class="alt head"><span>Vendor</span><span>How it prices</span><span>Rough yearly cost <span class="key"><u></u> what you pay</span></span><span>vs you</span><span>Switching</span></div>`;
+  const you=base?`<div class="alt cur"><div><b>${c?esc(c.vendor)+(c.product?' · '+esc(c.product):''):'Your '+esc(cat.toLowerCase())+' spend'}</b><span class="sub">${c?'Your contract':esc(andList(cs.filter(x=>x.category===cat).map(x=>x.vendor)))}</span></div><div class="sub">${cur?esc(cur.basis):''}</div><div>${bar(curR,base)}<span class="rng-t">You pay ${usd(base)}${curR?`. Typical at your size: ${fmtR(curR)}`:''}</span></div><div class="sub">—</div><div class="sub">—</div></div>`:'';
+  $('#alts').innerHTML=head+you+rows.map(x=>{const a=x.a,d=x.r&&base?mid(x.r)-base:null;
+    const vs=d==null?'<span class="sub">—</span>':Math.abs(d)<=base*.1?'About the same':d<0?`<b class="less">${usdK(-d)} less</b>`:`${usdK(d)} more`;
+    const why=!x.fits?`<span class="pill">${!x.r?'Not usually sold at this size':'Usually for '+(a.types.length===2?'colleges and universities':'schools and colleges')}</span>`:'';
+    return`<div class="alt"><div><b>${esc(a.name)}</b><span class="sub">${esc(a.fit)}</span>${x.own?'<span class="pill">You also use this</span>':''}${why}</div><div><span class="sub">${esc(a.basis)}</span><span class="pill${a.pub?' pub':''}">${a.pub?'Publishes pricing':'Quote-based'}</span></div><div>${bar(x.r,base)}<span class="rng-t">${esc(fmtR(x.r))}</span></div><div data-l="vs you">${vs}</div><div data-l="Switching">${esc(a.eff)}</div></div>`}).join('');
+}
+async function altAsk(){
+  if(!sample)return;const st=altState(),{c,cat,size,rows,base}=st;if(!rows.length)return;const o=S.org,box=$('#altAi'),b=$('#altAsk'),prev=ALTAI[st.key];
+  const now=c?`Current contract: ${prodName(c)} (${c.category}), ${usd(c.cost)} a year, renews ${fmtY(parse(c.renewal))}${c.seats?`, ${c.seats} seats with ${c.active??'an unknown number'} in use`:''}${c.esc?`, ${c.esc}% yearly increase`:''}.`:`Category: ${cat}. Current spend in this category: ${base?usd(base)+' a year':'none recorded'}.`;
+  const prompt=`You are a procurement analyst. Organization: ${TYPES[o.type]||'Nonprofit'}, operating budget ${SIZE_L[size]}. Today is ${fmt(today(),true)}.\n${now}\n\nAlternatives, with GottaBudge's rough yearly cost ranges for this size (estimates, not quotes):\n${rows.map(x=>`- ${x.a.name}: ${x.a.fit}. Pricing: ${x.a.basis}. Rough range: ${fmtR(x.r)}. Switching effort: ${x.a.eff}.`).join('\n')}\n\nRules: use only the facts and ranges above; do not invent prices, discounts, features or customer names; call the ranges rough. Plain text, no headings, "- " bullets only.\n\nIn under 170 words: name 2–3 alternatives worth getting a quote from and why each fits; say whether staying and negotiating is likely the better move${c?' given switching effort and the renewal date':''}; then list 3 questions to ask the shortlisted vendors.${prev?` Take a different angle from this earlier version:\n${prev}`:''}`;
+  if(altCtl)altCtl.abort();altCtl=new AbortController();const ctl=altCtl;
+  $('#altAiBox').hidden=false;box.textContent='Writing…';b.disabled=true;
+  try{const r=await sample(prompt,{signal:ctl.signal,cache:false,onText:({text})=>{if(ctl===altCtl)box.textContent=text}});if(ctl!==altCtl)return;ALTAI[st.key]=r.text;box.textContent=r.text}
+  catch(e){if(ctl!==altCtl)return;box.textContent=e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'Couldn\'t write a shortlist from this view.'}
+  if(ctl===altCtl){altCtl=null;b.disabled=false;b.textContent=ALTAI[st.key]?'Regenerate the shortlist':'Ask Claude for a shortlist'}
+}
+function showAlts(id){altSel='c:'+id;if(altCtl){altCtl.abort();altCtl=null;$('#altAsk').disabled=false}renderAlts();$('#alternatives').scrollIntoView({behavior:'smooth',block:'start'});$('#altFor').focus({preventScroll:true})}
+const altChange=()=>{if(altCtl){altCtl.abort();altCtl=null;$('#altAsk').disabled=false}renderAlts()};
+$('#altFor').onchange=e=>{altSel=e.target.value;altChange()};$('#altSize').onchange=e=>{altSize=e.target.value;altChange()};
+$('#altSort').onchange=altChange;$('#altAll').onchange=altChange;$('#altAsk').onclick=altAsk;
 
 /* ---------- wiring ---------- */
 $('#addBtn').onclick=openAdd;$('#orgBtn').onclick=openOrg;
