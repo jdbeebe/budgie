@@ -1,5 +1,7 @@
 <p align="center"><img src="brand/lockup-dark-text.png" alt="GottaBudge" width="420"></p>
 
+![Renewal Radar](docs/screenshots/app-laptop.png)
+
 # Budgie (GottaBudge)
 
 GottaBudge helps universities, hospital foundations and nonprofits manage, cut and optimize what they spend on advancement and fundraising software.
@@ -20,9 +22,10 @@ See [docs/strategy.md](docs/strategy.md) for the full model.
 | `app/index.html` | The free Renewal Radar app: one self-contained HTML page |
 | `app/assets/` | Logo and favicon the app loads |
 | `brand/` | Logo files: the parakeet alone (`mark-512.png`, `mark-full-res.png`), the parakeet with the name (`lockup-dark-text.png` for light backgrounds, `lockup-light-text.png` for dark ones), and the original illustration |
-| `docs/strategy.md` | Business model, tiers, upsell triggers and the vendor-terms engine |
+| `docs/` | The working thread step by step ([docs/README.md](docs/README.md)): review and business model, vendor-terms engine, the app, the brand. `docs/strategy.md` is the one-page summary |
 | `docs/research/gottabudge-full-overview.md` | The original research report (market, vendors, procurement, compliance, go-to-market) |
-| `tools/remove_background.py` | The script that cut the logo out of its white background |
+| `docs/screenshots/` | The app on laptop, phone and in dark mode |
+| `tools/` | Scripts that rebuild the logo files from the original illustration |
 
 ## Running the app
 
@@ -55,7 +58,4 @@ Savings estimates are only calculated where the math is sound: unused seats, inc
 
 ## Regenerating the logo
 
-```sh
-pip install pillow numpy
-python3 tools/remove_background.py brand/source-illustration.jpg brand/mark-full-res.png
-```
+See [docs/04-brand.md](docs/04-brand.md).
